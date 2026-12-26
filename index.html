@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Our Constellation</title>
+<meta name="claude:search" content="A couples app with a daily question for two, romantic, deep, practical and playful. Each day you both answer, one star lights in a heart-shaped constellation. Also counts days together, tracks milestones and keeps a journal of answers. Dark starry look with rose and gold, a glowing sun with orbiting planets, a ringed planet with a moon, and passing shooting stars.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14122b; --panel:#201b45; --line:#3a3270; --ink:#f3effa; --mute:#a9a1cf;
+  --gold:#f2c879; --rose:#ef7f99; --on-gold:#2a1d05;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){ --bg:#f4f1fb; --panel:#ffffff; --line:#cfc8ea; --ink:#241f45; --mute:#5d5690; --gold:#a8670a; --rose:#c43f61; --on-gold:#ffffff; color-scheme:light; }
+}
+:root[data-theme="light"]{ --bg:#f4f1fb; --panel:#ffffff; --line:#cfc8ea; --ink:#241f45; --mute:#5d5690; --gold:#a8670a; --rose:#c43f61; --on-gold:#ffffff; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#14122b; --panel:#201b45; --line:#3a3270; --ink:#f3effa; --mute:#a9a1cf; --gold:#f2c879; --rose:#ef7f99; --on-gold:#2a1d05; color-scheme:dark; }
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif;line-height:1.55}
+h1,h2,.display{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0}
+.wrap{max-width:820px;margin:0 auto;padding:16px 16px 60px}
+.sky{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel)}
+canvas{display:block;width:100%;height:360px}
+.hero{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:0 20%}
+.hero .names{color:var(--mute);font-size:.9rem}
+.hero .big{font-size:clamp(2.6rem,10vw,4.6rem);line-height:1.05;color:var(--gold)}
+.hero .unit{font-size:.95rem}
+.hero .sub{color:var(--mute);font-size:.82rem;margin-top:2px}
+.caption{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 4px 0;color:var(--mute);font-size:.9rem}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:16px 0;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.tabs button{margin:0;border:0;background:transparent;color:var(--mute);padding:10px 4px;border-radius:10px;font-weight:600}
+.tabs button[aria-selected="true"]{background:var(--rose);color:#fff}
+@media (prefers-color-scheme:light){ .tabs button[aria-selected="true"]{color:#fff} }
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:10px;border:1px solid var(--gold);background:var(--gold);color:var(--on-gold);padding:10px 18px;margin-top:12px}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button.mini{margin:0;padding:3px 9px;font-weight:500;font-size:.85rem}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.panel{display:none}
+.panel.on{display:block}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--panel);margin-bottom:14px}
+.chip{display:inline-block;padding:2px 12px;border-radius:99px;border:1px solid var(--rose);color:var(--rose);font-size:.85rem;font-weight:600}
+.q{font-size:clamp(1.4rem,5vw,1.9rem);line-height:1.25;margin:12px 0 4px}
+.date{color:var(--mute);font-size:.9rem}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media (max-width:620px){.answers{grid-template-columns:1fr}}
+.ans label{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--mute);margin-bottom:4px}
+textarea,input{width:100%;font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:120px;resize:vertical}
+textarea.cover{filter:blur(7px)}
+label.f{display:block;font-size:.88rem;color:var(--mute);margin:12px 0 4px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.msg{color:var(--rose);font-size:.92rem;min-height:1.3em;margin-top:8px}
+.streak{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);font-size:.92rem;margin-top:6px}
+.streak b{color:var(--gold)}
+ul{list-style:none;margin:0;padding:0}
+li.j{padding:14px 0;border-top:1px solid var(--line)}
+li.j:first-child{border-top:0}
+.jq{font-weight:600;margin:4px 0}
+.ja{margin:4px 0;color:var(--ink)}
+.ja span{color:var(--rose);font-weight:600}
+.empty{color:var(--mute)}
+li.m{display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+li.m:first-child{border-top:0}
+.mdate{color:var(--gold);font-weight:600;white-space:nowrap}
+.mt{font-weight:600}
+.mn{color:var(--mute);font-size:.92rem}
+.next p{margin:0 0 8px}
+.next b{color:var(--rose)}
+h2{font-size:1.25rem;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sky">
+    <canvas id="c" aria-label="A heart-shaped constellation. Each day you answer the question together lights one star."></canvas>
+    <div class="hero" id="hero"></div>
+  </div>
+  <div class="caption"><span id="cap1"></span><span id="cap2"></span></div>
+
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="t-today" aria-selected="true" data-p="today">Today</button>
+    <button role="tab" id="t-journal" aria-selected="false" data-p="journal">Journal</button>
+    <button role="tab" id="t-stars" aria-selected="false" data-p="stars">Milestones</button>
+    <button role="tab" id="t-us" aria-selected="false" data-p="us">Us</button>
+  </div>
+
+  <!-- TODAY -->
+  <section class="panel on" id="p-today" role="tabpanel" aria-labelledby="t-today">
+    <div class="card">
+      <span class="chip" id="cat"></span>
+      <div class="date" id="tdate" style="margin-top:8px"></div>
+      <h1 class="q display" id="q"></h1>
+      <div class="answers">
+        <div class="ans"><label for="a1"><span id="l1">You</span><button class="ghost mini" id="c1" type="button" aria-pressed="false">Cover</button></label><textarea id="a1" placeholder="Take your time."></textarea></div>
+        <div class="ans"><label for="a2"><span id="l2">Partner</span><button class="ghost mini" id="c2" type="button" aria-pressed="false">Cover</button></label><textarea id="a2" placeholder="Take your time."></textarea></div>
+      </div>
+      <div class="actions">
+        <button id="save" type="button">Save today’s answers</button>
+        <button class="ghost" id="swap" type="button">Swap question</button>
+      </div>
+      <div class="msg" id="tmsg" role="status"></div>
+      <div class="streak" id="streak"></div>
+    </div>
+    <div class="card next" id="next"></div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section class="panel" id="p-journal" role="tabpanel" aria-labelledby="t-journal">
+    <div class="card"><h2>Journal</h2><ul id="jlist"></ul></div>
+  </section>
+
+  <!-- MILESTONES -->
+  <section class="panel" id="p-stars" role="tabpanel" aria-labelledby="t-stars">
+    <div class="card">
+      <h2>Add a milestone</h2>
+      <label class="f" for="md">Date</label><input id="md" type="date">
+      <label class="f" for="mt">What happened</label><input id="mt" maxlength="80" autocomplete="off">
+      <label class="f" for="mn">A note to remember it by</label><textarea id="mn" rows="3" maxlength="240" style="min-height:80px"></textarea>
+      <button id="add" type="button">Add milestone</button>
+      <div class="msg" id="mmsg" role="status"></div>
+    </div>
+    <div class="card"><h2>Milestones</h2><ul id="mlist"></ul></div>
+  </section>
+
+  <!-- US -->
+  <section class="panel" id="p-us" role="tabpanel" aria-labelledby="t-us">
+    <div class="card">
+      <h2>Start here</h2>
+      <p class="date" style="margin:0">Add your names and the day it started. Everything is saved in this browser on this device.</p>
+      <label class="f" for="na">Your name</label><input id="na" autocomplete="off">
+      <label class="f" for="nb">Partner’s name</label><input id="nb" autocomplete="off">
+      <label class="f" for="sd">Day it started</label><input id="sd" type="date">
+      <button id="savesetup" type="button">Save details</button>
+      <div class="msg" id="smsg" role="status"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var KEY='our-constellation-v1';
+  var S={a:'',b:'',start:'',stars:[],answers:{},swaps:{}};
+  try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){
+    S.a=p.a||'';S.b=p.b||'';S.start=p.start||'';
+    S.stars=Array.isArray(p.stars)?p.stars:[];
+    S.answers=(p.answers&&typeof p.answers==='object')?p.answers:{};
+    S.swaps=(p.swaps&&typeof p.swaps==='object')?p.swaps:{};
+  }}}catch(e){}
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+  var $=function(i){return document.getElementById(i)};
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- questions ---------- */
+  var CATS=['Romantic','Deep','Useful','Playful'];
+  var Q=[
+   [ "What’s a small thing I do that makes you feel most loved?",
+     "Describe the moment you realised you liked me.",
+     "What’s a memory of us you replay when you need a smile?",
+     "What would our perfect lazy Sunday look like?",
+     "What song feels like us, and why?",
+     "Where would you take me for a surprise weekend?",
+     "What’s something I do that you secretly adore?",
+     "What was your honest first impression of me?",
+     "What’s one thing you’d like us to do more of, just for fun?",
+     "If you could relive one day we’ve had, which would it be?",
+     "What’s a compliment you’ve been meaning to say out loud?",
+     "What does home feel like when you’re with me?",
+     "What’s a tiny ritual of ours you never want to lose?",
+     "What should the next chapter of our love story be called?",
+     "What’s the most romantic thing you’ve seen someone do, and how could we do our own version?",
+     "When have you felt proudest to be with me?" ],
+   [ "What’s been on your mind lately that you haven’t said yet?",
+     "What’s a dream you’ve kept quiet about?",
+     "How do you like to be comforted when you’re stressed?",
+     "What do you need a little more of from me this month?",
+     "What’s a fear that has shaped how you love?",
+     "Where do you see us in five years?",
+     "What’s something you’ve forgiven yourself for recently?",
+     "What value do you want our home to be built on?",
+     "When do you feel most understood by me?",
+     "What are you still learning about how to love well?",
+     "What did you want to be when you were small, and does any of it still pull at you?",
+     "What’s a belief of yours that has changed since we met?",
+     "When did you last feel really proud of yourself?",
+     "What’s one thing we should talk about more openly?",
+     "What makes you feel safe with me?",
+     "What part of your past do you wish I understood better?" ],
+   [ "What’s one chore you’d happily swap, and what would you take in return?",
+     "How are we doing with money this month? Is there anything to adjust?",
+     "What’s one thing on our shared to-do list that’s been stuck for too long?",
+     "What does a good week look like for us, with time together and time apart?",
+     "Is there a family or friend situation we should get on the same page about?",
+     "What’s one health habit we could start together?",
+     "What’s a savings goal we’d both be excited about?",
+     "In an argument, what helps you most in the moment?",
+     "What’s coming up next month that we should plan for?",
+     "What’s one change that would make our mornings smoother?",
+     "How should we split downtime and social plans this weekend?",
+     "What’s a trip or big purchase we should start planning?",
+     "How could I support your work or goals this week?",
+     "What’s one tradition we should start for the holidays?",
+     "What’s a decision we keep avoiding?",
+     "How can we make date night actually happen more often?" ],
+   [ "If we swapped lives for a day, what would you do first?",
+     "Pick the theme song for our next road trip.",
+     "What’s the weirdest thing you’d eat for a dare?",
+     "If we opened a business together, what would it be?",
+     "Which movie couple are we most like?",
+     "Which superpower would make our everyday life easier?",
+     "Plan a dinner party with any three guests, living or not. Who’s coming?",
+     "What silly name would you give our future pet, plant or car?",
+     "Rate our last date out of ten, and say what would make it an eleven.",
+     "What would we be famous for?",
+     "We have a free day and a thousand to spend only on fun. What do we do?",
+     "What’s the most “us” thing that’s ever happened?",
+     "What’s a cringe memory of yours that I should know about?",
+     "Which of us would last longer in a zombie film, and why?",
+     "Describe me as a dish.",
+     "What would our reality show be called?" ]
+  ];
+
+  function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+  function today(){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());}
+  function dayNum(s){var p=s.split('-');return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/86400000);}
+  function fmt(s){return parse(s).toLocaleDateString(undefined,{weekday:'short',year:'numeric',month:'short',day:'numeric'});}
+  function daysBetween(a,b){return Math.round((b-a)/86400000);}
+  function plural(n,w){return n+' '+w+(n===1?'':'s');}
+  function pick(dateKey){
+    var n=dayNum(dateKey)+(S.swaps[dateKey]||0);
+    var cat=((n%4)+4)%4,idx=((Math.floor(n/4)%16)+16)%16;
+    return {cat:CATS[cat],q:Q[cat][idx]};
+  }
+  var TK=key(today());
+  function hasText(a){return a&&((a.a1&&a.a1.trim())||(a.a2&&a.a2.trim()));}
+  function doneDates(){return Object.keys(S.answers).filter(function(k){return hasText(S.answers[k]);}).sort();}
+
+  /* ---------- tabs ---------- */
+  function showTab(name){
+    ['today','journal','stars','us'].forEach(function(n){
+      $('p-'+n).classList.toggle('on',n===name);
+      $('t-'+n).setAttribute('aria-selected',String(n===name));
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){b.onclick=function(){showTab(b.getAttribute('data-p'));};});
+
+  /* ---------- today ---------- */
+  var saved=false;
+  function names(){return {a:S.a||'You',b:S.b||'Partner'};}
+  function renderToday(){
+    var rec=S.answers[TK],pk=pick(TK);
+    saved=!!(rec&&hasText(rec));
+    var q=saved&&rec.q?rec.q:pk.q,cat=saved&&rec.cat?rec.cat:pk.cat;
+    $('cat').textContent=cat;$('tdate').textContent=fmt(TK);$('q').textContent=q;
+    var nm=names();$('l1').textContent=nm.a+(S.a?'':'’s answer');$('l2').textContent=nm.b+(S.b?'':'’s answer');
+    if(S.a)$('l1').textContent=S.a+'’s answer';if(S.b)$('l2').textContent=S.b+'’s answer';
+    if(saved){$('a1').value=rec.a1||'';$('a2').value=rec.a2||'';}
+    $('swap').style.display=saved?'none':'';
+    $('save').textContent=saved?'Update answers':'Save today’s answers';
+    var d=doneDates(),st=streak();
+    $('streak').textContent='';
+    function pill(b,t){var s=document.createElement('span');var bb=document.createElement('b');bb.textContent=b;s.appendChild(bb);s.appendChild(document.createTextNode(' '+t));$('streak').appendChild(s);}
+    pill(st,st===1?'day streak':'day streak');pill(d.length,d.length===1?'question answered':'questions answered');
+    renderNext();
+  }
+  function streak(){
+    var d=today(),n=0;
+    var set={};doneDates().forEach(function(k){set[k]=1;});
+    if(!set[key(d)])d.setDate(d.getDate()-1);
+    while(set[key(d)]){n++;d.setDate(d.getDate()-1);}
+    return n;
+  }
+  $('swap').onclick=function(){S.swaps[TK]=(S.swaps[TK]||0)+1;persist();$('a1').value='';$('a2').value='';renderToday();};
+  [['c1','a1'],['c2','a2']].forEach(function(p){
+    $(p[0]).onclick=function(){var t=$(p[1]);var on=!t.classList.contains('cover');t.classList.toggle('cover',on);this.setAttribute('aria-pressed',String(on));this.textContent=on?'Show':'Cover';};
+  });
+  $('save').onclick=function(){
+    var a1=$('a1').value.trim(),a2=$('a2').value.trim();
+    if(!a1&&!a2){$('tmsg').textContent='Write at least one answer first.';return;}
+    var pk=pick(TK),existing=S.answers[TK],wasNew=!(existing&&hasText(existing));
+    S.answers[TK]={q:existing&&existing.q?existing.q:pk.q,cat:existing&&existing.cat?existing.cat:pk.cat,a1:a1,a2:a2};
+    persist();
+    ['c1','c2'].forEach(function(id,i){var t=$(i?'a2':'a1');t.classList.remove('cover');$(id).setAttribute('aria-pressed','false');$(id).textContent='Cover';});
+    $('tmsg').textContent=wasNew?'Saved. A new star just lit up.':'Updated.';
+    renderToday();renderJournal();renderCaption();
+    if(wasNew)burst();
+  };
+
+  /* ---------- journal ---------- */
+  function renderJournal(){
+    var ul=$('jlist');ul.textContent='';
+    var ds=doneDates().reverse();
+    if(!ds.length){var li=document.createElement('li');li.className='empty';li.textContent='No answers yet. Answer today’s question and it will appear here.';ul.appendChild(li);return;}
+    ds.forEach(function(k){
+      var r=S.answers[k];var li=document.createElement('li');li.className='j';
+      var top=document.createElement('div');top.className='date';top.textContent=fmt(k)+' · '+(r.cat||'');
+      var q=document.createElement('div');q.className='jq';q.textContent=r.q||'';
+      li.appendChild(top);li.appendChild(q);
+      [[S.a||'You',r.a1],[S.b||'Partner',r.a2]].forEach(function(x){
+        if(!x[1])return;var p=document.createElement('p');p.className='ja';
+        var s=document.createElement('span');s.textContent=x[0]+': ';p.appendChild(s);p.appendChild(document.createTextNode(x[1]));li.appendChild(p);
+      });
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---------- milestones ---------- */
+  function sortedStars(){return S.stars.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});}
+  function renderMilestones(){
+    var ul=$('mlist');ul.textContent='';
+    var arr=sortedStars().reverse();
+    if(!arr.length){var li=document.createElement('li');li.className='empty';li.textContent='No milestones yet. First date, first trip, first move-in: add the moments that matter.';ul.appendChild(li);return;}
+    arr.forEach(function(m){
+      var li=document.createElement('li');li.className='m';
+      var d=document.createElement('div');d.className='mdate';d.textContent=parse(m.date).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+      var c=document.createElement('div');var t=document.createElement('div');t.className='mt';t.textContent=m.title;c.appendChild(t);
+      if(m.note){var n=document.createElement('div');n.className='mn';n.textContent=m.note;c.appendChild(n);}
+      var x=document.createElement('button');x.className='ghost mini';x.textContent='Remove';x.setAttribute('aria-label','Remove '+m.title);
+      x.onclick=function(){S.stars=S.stars.filter(function(s){return s.id!==m.id;});persist();renderMilestones();};
+      li.appendChild(d);li.appendChild(c);li.appendChild(x);ul.appendChild(li);
+    });
+  }
+  $('add').onclick=function(){
+    var d=$('md').value,t=$('mt').value.trim(),n=$('mn').value.trim();
+    if(!d||!t){$('mmsg').textContent='Add a date and what happened.';return;}
+    S.stars.push({id:Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),date:d,title:t,note:n});
+    persist();$('md').value='';$('mt').value='';$('mn').value='';$('mmsg').textContent='Milestone added.';renderMilestones();
+  };
+
+  /* ---------- us ---------- */
+  $('savesetup').onclick=function(){
+    var sd=$('sd').value;
+    if(!sd){$('smsg').textContent='Pick the day it started.';return;}
+    S.a=$('na').value.trim();S.b=$('nb').value.trim();S.start=sd;persist();
+    $('smsg').textContent='Saved.';renderHero();renderCaption();renderToday();renderJournal();
+  };
+
+  /* ---------- hero, caption, next ---------- */
+  function renderHero(){
+    var h=$('hero');h.textContent='';
+    function div(c,t){var d=document.createElement('div');d.className=c;d.textContent=t;h.appendChild(d);}
+    if(!S.start){div('names','Welcome');div('big display','Us');div('unit','Add your start date in the Us tab.');return;}
+    var t=daysBetween(parse(S.start),today());
+    div('names',(S.a||S.b)?[S.a,S.b].filter(Boolean).join(' & '):'Together');
+    div('big display',t<0?'Soon':String(t));
+    div('unit',t<0?'until your story begins':(t===1?'day together':'days together'));
+  }
+  function filled(){var n=doneDates().length;return n===0?0:((n-1)%30)+1;}
+  function renderCaption(){
+    var n=doneDates().length,f=filled(),hearts=Math.floor(n/30);
+    $('cap1').textContent=n?(f+' of 30 stars lit in this heart'):'Answer a question to light your first star';
+    $('cap2').textContent=hearts?(plural(hearts,'heart')+' completed'):'';
+  }
+  function renderNext(){
+    var el=$('next');el.textContent='';
+    function line(b,rest){var p=document.createElement('p');var bb=document.createElement('b');bb.textContent=b;p.appendChild(bb);p.appendChild(document.createTextNode(rest));el.appendChild(p);}
+    if(!S.start){line('Set your start date',' in the Us tab to see your next milestones.');return;}
+    var s=parse(S.start),t=today(),days=daysBetween(s,t);
+    if(days<0){line('Your story begins',' in '+plural(-days,'day')+'.');return;}
+    var nh=(Math.floor(days/100)+1)*100;
+    var ann=new Date(t.getFullYear(),s.getMonth(),s.getDate());if(ann<=t)ann=new Date(t.getFullYear()+1,s.getMonth(),s.getDate());
+    var yrs=ann.getFullYear()-s.getFullYear();
+    line('Day '+nh,' arrives in '+plural(nh-days,'day')+'.');
+    line(yrs+(yrs===1?' year':' years'),' together in '+plural(daysBetween(t,ann),'day')+', on '+ann.toLocaleDateString(undefined,{month:'long',day:'numeric'})+'.');
+  }
+
+  /* ---------- canvas ---------- */
+  var cv=$('c'),ctx=cv.getContext('2d'),W=0,H=0,dpr=1,dust=[],parts=[],shoots=[],nextShoot=1.5,lastSlot=-1,born=performance.now();
+  function rng(seed){var s=seed%2147483647;if(s<=0)s+=2147483646;return function(){s=s*16807%2147483647;return (s-1)/2147483646;};}
+  function col(){var cs=getComputedStyle(document.documentElement);return{gold:cs.getPropertyValue('--gold').trim(),rose:cs.getPropertyValue('--rose').trim(),ink:cs.getPropertyValue('--ink').trim(),line:cs.getPropertyValue('--line').trim()};}
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
+    cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    var r=rng(42);dust=[];for(var i=0;i<80;i++)dust.push({x:r()*W,y:r()*H,r:r()*1.1+.3,p:r()*6.28,s:r()*1.4+.5});
+    if(reduce)draw(performance.now());
+  }
+  function heartPt(t,sc){
+    var x=16*Math.pow(Math.sin(t),3),y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+    return {x:W/2+x*sc,y:H/2-(y+2.5)*sc};
+  }
+  function scale(){return Math.min(H*0.8/30,W*0.62/33);}
+  function slot(i){return heartPt(Math.PI+(i/30)*Math.PI*2,scale());}
+  function burst(){
+    var f=filled();if(f<1)return;
+    var p=slot(f-1);lastSlot=f-1;born=performance.now();
+    if(reduce){draw(performance.now());return;}
+    for(var i=0;i<26;i++){var a=Math.random()*6.28,v=40+Math.random()*90;parts.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1});}
+  }
+  var lastT=0;
+  function draw(now){
+    var c=col(),t=now/1000,dt=Math.min(0.05,(now-lastT)/1000||0.016);lastT=now;
+    ctx.clearRect(0,0,W,H);
+    dust.forEach(function(d){ctx.globalAlpha=reduce?.5:.3+.35*Math.sin(t*d.s+d.p);ctx.fillStyle=c.ink;ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,6.28);ctx.fill();});
+    ctx.globalAlpha=1;
+    var sc=scale(),f=filled();
+    /* sun and orbiting planets */
+    var mg=Math.max(40,(W-33*sc)/2),sx=W-mg/2-4,sy=H*0.24,sr=Math.min(mg*0.13,16);
+    var PL=[{s:.9,ph:0.8,c:'#c9b79c',z:2},{s:.6,ph:2.4,c:'#e8b86d',z:2.8},{s:.42,ph:4.1,c:'#5aa9e6',z:3.2},{s:.28,ph:5.5,c:'#e0734f',z:2.6}];
+    var rxIn=sr*1.7,rxOut=Math.max(rxIn+12,mg*0.42);
+    ctx.strokeStyle=c.line;ctx.lineWidth=1;ctx.globalAlpha=.7;
+    PL.forEach(function(p,i){var rx=rxIn+i*(rxOut-rxIn)/3;ctx.beginPath();ctx.ellipse(sx,sy,rx,rx*0.45,0,0,6.28);ctx.stroke();});
+    ctx.globalAlpha=1;
+    var sg=ctx.createRadialGradient(sx,sy,0,sx,sy,sr*3.4);
+    sg.addColorStop(0,'rgba(255,214,120,0.95)');sg.addColorStop(0.35,'rgba(255,170,70,0.35)');sg.addColorStop(1,'rgba(255,170,70,0)');
+    ctx.fillStyle=sg;ctx.beginPath();ctx.arc(sx,sy,sr*3.4,0,6.28);ctx.fill();
+    ctx.fillStyle='#ffc857';ctx.beginPath();ctx.arc(sx,sy,sr*(reduce?1:1+0.04*Math.sin(t*2)),0,6.28);ctx.fill();
+    PL.forEach(function(p,i){
+      var rx=rxIn+i*(rxOut-rxIn)/3,a=p.ph+(reduce?0:t*p.s);
+      var px=sx+Math.cos(a)*rx,py=sy+Math.sin(a)*rx*0.45,pr=p.z*Math.min(1,0.5+mg/300);
+      ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(px,py,pr,0,6.28);ctx.fill();
+    });
+    /* ringed planet with a moon */
+    var lx=mg/2+4,ly=H*0.76+(reduce?0:Math.sin(t*0.5)*3),lr=Math.min(mg*0.12,14);
+    ctx.fillStyle='#b98cf0';ctx.beginPath();ctx.arc(lx,ly,lr,0,6.28);ctx.fill();
+    ctx.strokeStyle='#e9d6ff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(lx,ly,lr*1.9,lr*0.5,-0.35,0,6.28);ctx.stroke();
+    var ma=reduce?1:t*0.8;
+    ctx.fillStyle='#e8e4f5';ctx.beginPath();ctx.arc(lx+Math.cos(ma)*lr*2.6,ly+Math.sin(ma)*lr*1.1,2.2,0,6.28);ctx.fill();
+    /* outline */
+    ctx.strokeStyle=c.line;ctx.lineWidth=1;ctx.setLineDash([3,7]);ctx.lineDashOffset=reduce?0:-t*6;
+    ctx.beginPath();for(var k=0;k<=120;k++){var q=heartPt(Math.PI+(k/120)*Math.PI*2,sc);k?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);}ctx.stroke();ctx.setLineDash([]);
+    /* connect filled */
+    if(f>1){ctx.strokeStyle=c.rose;ctx.globalAlpha=.55;ctx.lineWidth=1.4;ctx.beginPath();for(var i=0;i<f;i++){var p=slot(i);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);}ctx.stroke();ctx.globalAlpha=1;}
+    /* slots */
+    for(var j=0;j<30;j++){
+      var s=slot(j);
+      if(j<f){
+        var isLast=j===f-1,tw=reduce?1:1+.15*Math.sin(t*1.6+j);
+        var age=reduce?1:Math.min(1,(now-born)/600);
+        var r=(isLast?5.5:4)*tw*(isLast&&j===lastSlot?age:1);
+        var g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,r*4);
+        g.addColorStop(0,isLast?c.gold:c.rose);g.addColorStop(1,'rgba(239,127,153,0)');
+        ctx.globalAlpha=.5;ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,r*4,0,6.28);ctx.fill();
+        ctx.globalAlpha=1;ctx.fillStyle=isLast?c.gold:c.rose;ctx.beginPath();ctx.arc(s.x,s.y,r,0,6.28);ctx.fill();
+      }else{
+        ctx.globalAlpha=.45;ctx.fillStyle=c.line;ctx.beginPath();ctx.arc(s.x,s.y,2.2,0,6.28);ctx.fill();ctx.globalAlpha=1;
+      }
+    }
+    /* milestone stars in the sky margins */
+    var ms=sortedStars().slice(-10);
+    ms.forEach(function(m,i){
+      var r=rng(parseInt(m.id.slice(-6),36)||(i+5));
+      var x=(i%2?W*(0.82+r()*0.12):W*(0.06+r()*0.12)),y=H*(0.12+r()*0.76),rad=3+r()*2+(reduce?0:Math.sin(t*1.2+i)*0.6);
+      ctx.fillStyle=c.gold;ctx.globalAlpha=.9;
+      ctx.beginPath();
+      for(var a=0;a<8;a++){var rr=a%2?rad*0.45:rad*2.2,an=a*Math.PI/4;var px=x+Math.cos(an)*rr,py=y+Math.sin(an)*rr;a?ctx.lineTo(px,py):ctx.moveTo(px,py);}
+      ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+    });
+    /* shooting stars */
+    if(!reduce){
+      nextShoot-=dt;
+      if(nextShoot<=0){
+        nextShoot=2.5+Math.random()*4.5;
+        var th=0.45+Math.random()*0.3,sp=380+Math.random()*220;
+        shoots.push({x:W*(0.35+Math.random()*0.65),y:H*Math.random()*0.35,vx:-Math.cos(th)*sp,vy:Math.sin(th)*sp,life:1});
+      }
+      shoots=shoots.filter(function(s){return s.life>0;});
+      shoots.forEach(function(s){
+        s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt*1.1;
+        var tx=s.x-s.vx*0.16,ty=s.y-s.vy*0.16;
+        var g=ctx.createLinearGradient(s.x,s.y,tx,ty);
+        g.addColorStop(0,c.gold);g.addColorStop(1,'rgba(242,200,121,0)');
+        ctx.globalAlpha=Math.max(0,s.life);ctx.strokeStyle=g;ctx.lineWidth=2;ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(tx,ty);ctx.stroke();
+        ctx.fillStyle=c.gold;ctx.beginPath();ctx.arc(s.x,s.y,1.8,0,6.28);ctx.fill();
+      });
+      ctx.globalAlpha=1;
+    }
+    /* particles */
+    parts=parts.filter(function(p){return p.life>0;});
+    parts.forEach(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt*1.1;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=c.gold;ctx.beginPath();ctx.arc(p.x,p.y,2,0,6.28);ctx.fill();});
+    ctx.globalAlpha=1;
+  }
+  function loop(now){draw(now);requestAnimationFrame(loop);}
+
+  /* ---------- init ---------- */
+  $('na').value=S.a;$('nb').value=S.b;$('sd').value=S.start;
+  renderHero();renderCaption();renderToday();renderJournal();renderMilestones();
+  resize();window.addEventListener('resize',resize);
+  if(!S.start)showTab('us');
+  if(!reduce)requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
