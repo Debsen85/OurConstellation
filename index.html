@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Our Constellation</title>
-<meta name="claude:search" content="A couples app with a daily question for two, romantic, deep, practical and playful. Each day you both answer, one star lights in a heart-shaped constellation. Also counts days together, tracks milestones and keeps a journal of answers. Dark starry look with rose and gold, a glowing sun with orbiting planets, a ringed planet with a moon, and passing shooting stars.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,78 +10,77 @@
 <style>
 :root{
   --bg:#14122b; --panel:#201b45; --line:#3a3270; --ink:#f3effa; --mute:#a9a1cf;
-  --gold:#f2c879; --rose:#ef7f99; --on-gold:#2a1d05;
+  --gold:#f2c879; --rose:#ef7f99; --on-gold:#2a1d05; --on-rose:#ffffff;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
   color-scheme:dark;
 }
 @media (prefers-color-scheme:light){
-  :root:not([data-theme="dark"]){ --bg:#f4f1fb; --panel:#ffffff; --line:#cfc8ea; --ink:#241f45; --mute:#5d5690; --gold:#a8670a; --rose:#c43f61; --on-gold:#ffffff; color-scheme:light; }
+  :root{ --bg:#f4f1fb; --panel:#ffffff; --line:#cfc8ea; --ink:#241f45; --mute:#5d5690; --gold:#a8670a; --rose:#c43f61; --on-gold:#ffffff; color-scheme:light; }
 }
-:root[data-theme="light"]{ --bg:#f4f1fb; --panel:#ffffff; --line:#cfc8ea; --ink:#241f45; --mute:#5d5690; --gold:#a8670a; --rose:#c43f61; --on-gold:#ffffff; color-scheme:light; }
-:root[data-theme="dark"]{ --bg:#14122b; --panel:#201b45; --line:#3a3270; --ink:#f3effa; --mute:#a9a1cf; --gold:#f2c879; --rose:#ef7f99; --on-gold:#2a1d05; color-scheme:dark; }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif;line-height:1.55}
 h1,h2,.display{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0}
-.wrap{max-width:820px;margin:0 auto;padding:16px 16px 60px}
+.wrap{max-width:820px;margin:0 auto;padding:16px 16px 70px}
 .sky{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel)}
 canvas{display:block;width:100%;height:360px}
-.hero{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:0 20%}
+.hero{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:0 20%}
 .hero .names{color:var(--mute);font-size:.9rem}
 .hero .big{font-size:clamp(2.6rem,10vw,4.6rem);line-height:1.05;color:var(--gold)}
 .hero .unit{font-size:.95rem}
-.hero .sub{color:var(--mute);font-size:.82rem;margin-top:2px}
 .caption{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 4px 0;color:var(--mute);font-size:.9rem}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:6px}
+.dot.on{background:#5fd39a}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:16px 0;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .tabs button{margin:0;border:0;background:transparent;color:var(--mute);padding:10px 4px;border-radius:10px;font-weight:600}
-.tabs button[aria-selected="true"]{background:var(--rose);color:#fff}
-@media (prefers-color-scheme:light){ .tabs button[aria-selected="true"]{color:#fff} }
+.tabs button[aria-selected="true"]{background:var(--rose);color:var(--on-rose)}
 button{font:inherit;font-weight:600;cursor:pointer;border-radius:10px;border:1px solid var(--gold);background:var(--gold);color:var(--on-gold);padding:10px 18px;margin-top:12px}
 button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 button.mini{margin:0;padding:3px 9px;font-weight:500;font-size:.85rem}
+button:disabled{opacity:.5;cursor:default}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.panel{display:none}
-.panel.on{display:block}
+.panel{display:none}.panel.on{display:block}
 .card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--panel);margin-bottom:14px}
 .chip{display:inline-block;padding:2px 12px;border-radius:99px;border:1px solid var(--rose);color:var(--rose);font-size:.85rem;font-weight:600}
 .q{font-size:clamp(1.4rem,5vw,1.9rem);line-height:1.25;margin:12px 0 4px}
 .date{color:var(--mute);font-size:.9rem}
 .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 @media (max-width:620px){.answers{grid-template-columns:1fr}}
-.ans label{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--mute);margin-bottom:4px}
+.ans h2{font-size:1rem;font-family:Figtree,system-ui,sans-serif;color:var(--mute);margin-bottom:6px;font-weight:600}
 textarea,input{width:100%;font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px}
-textarea{min-height:120px;resize:vertical}
-textarea.cover{filter:blur(7px)}
+textarea{min-height:130px;resize:vertical}
+.theirs{min-height:130px;border:1px dashed var(--rose);border-radius:10px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.theirs.wait{color:var(--mute);border-color:var(--line)}
+.typing{height:1.3em;font-size:.85rem;color:var(--rose);margin-top:4px}
 label.f{display:block;font-size:.88rem;color:var(--mute);margin:12px 0 4px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .msg{color:var(--rose);font-size:.92rem;min-height:1.3em;margin-top:8px}
 .streak{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);font-size:.92rem;margin-top:6px}
 .streak b{color:var(--gold)}
 ul{list-style:none;margin:0;padding:0}
-li.j{padding:14px 0;border-top:1px solid var(--line)}
-li.j:first-child{border-top:0}
-.jq{font-weight:600;margin:4px 0}
-.ja{margin:4px 0;color:var(--ink)}
-.ja span{color:var(--rose);font-weight:600}
+li.j{padding:14px 0;border-top:1px solid var(--line)}li.j:first-child{border-top:0}
+.jq{font-weight:600;margin:4px 0}.ja{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}.ja span{color:var(--rose);font-weight:600}
 .empty{color:var(--mute)}
 li.m{display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
 li.m:first-child{border-top:0}
-.mdate{color:var(--gold);font-weight:600;white-space:nowrap}
-.mt{font-weight:600}
-.mn{color:var(--mute);font-size:.92rem}
-.next p{margin:0 0 8px}
-.next b{color:var(--rose)}
+.mdate{color:var(--gold);font-weight:600;white-space:nowrap}.mt{font-weight:600}.mn{color:var(--mute);font-size:.92rem}
+.next p{margin:0 0 8px}.next b{color:var(--rose)}
 h2{font-size:1.25rem;margin-bottom:8px}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--rose);color:var(--on-rose);padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:620px){.grid2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="sky">
-    <canvas id="c" aria-label="A heart-shaped constellation. Each day you answer the question together lights one star."></canvas>
+    <canvas id="c" aria-label="A heart-shaped constellation. Each day you both answer lights one star."></canvas>
     <div class="hero" id="hero"></div>
   </div>
-  <div class="caption"><span id="cap1"></span><span id="cap2"></span></div>
+  <div class="caption"><span id="cap1"></span><span><span class="dot" id="dot"></span><span id="status">Not connected</span></span></div>
 
   <div class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" id="t-today" aria-selected="true" data-p="today">Today</button>
@@ -91,32 +89,32 @@ h2{font-size:1.25rem;margin-bottom:8px}
     <button role="tab" id="t-us" aria-selected="false" data-p="us">Us</button>
   </div>
 
-  <!-- TODAY -->
   <section class="panel on" id="p-today" role="tabpanel" aria-labelledby="t-today">
     <div class="card">
       <span class="chip" id="cat"></span>
       <div class="date" id="tdate" style="margin-top:8px"></div>
       <h1 class="q display" id="q"></h1>
-      <div class="answers">
-        <div class="ans"><label for="a1"><span id="l1">You</span><button class="ghost mini" id="c1" type="button" aria-pressed="false">Cover</button></label><textarea id="a1" placeholder="Take your time."></textarea></div>
-        <div class="ans"><label for="a2"><span id="l2">Partner</span><button class="ghost mini" id="c2" type="button" aria-pressed="false">Cover</button></label><textarea id="a2" placeholder="Take your time."></textarea></div>
+      <div id="notconn" class="empty" style="display:none">Connect in the Us tab to answer together.</div>
+      <div id="answerwrap">
+        <div class="answers">
+          <div class="ans"><h2 id="l1">You</h2><textarea id="a1" placeholder="Take your time." aria-labelledby="l1"></textarea></div>
+          <div class="ans"><h2 id="l2">Partner</h2><div class="theirs wait" id="a2" aria-live="polite"></div><div class="typing" id="typing" aria-live="polite"></div></div>
+        </div>
+        <div class="actions">
+          <button id="save" type="button">Share my answer</button>
+          <button class="ghost" id="swap" type="button">Swap question</button>
+        </div>
+        <div class="msg" id="tmsg" role="status"></div>
       </div>
-      <div class="actions">
-        <button id="save" type="button">Save today’s answers</button>
-        <button class="ghost" id="swap" type="button">Swap question</button>
-      </div>
-      <div class="msg" id="tmsg" role="status"></div>
       <div class="streak" id="streak"></div>
     </div>
     <div class="card next" id="next"></div>
   </section>
 
-  <!-- JOURNAL -->
   <section class="panel" id="p-journal" role="tabpanel" aria-labelledby="t-journal">
     <div class="card"><h2>Journal</h2><ul id="jlist"></ul></div>
   </section>
 
-  <!-- MILESTONES -->
   <section class="panel" id="p-stars" role="tabpanel" aria-labelledby="t-stars">
     <div class="card">
       <h2>Add a milestone</h2>
@@ -129,363 +127,385 @@ h2{font-size:1.25rem;margin-bottom:8px}
     <div class="card"><h2>Milestones</h2><ul id="mlist"></ul></div>
   </section>
 
-  <!-- US -->
   <section class="panel" id="p-us" role="tabpanel" aria-labelledby="t-us">
-    <div class="card">
-      <h2>Start here</h2>
-      <p class="date" style="margin:0">Add your names and the day it started. Everything is saved in this browser on this device.</p>
-      <label class="f" for="na">Your name</label><input id="na" autocomplete="off">
-      <label class="f" for="nb">Partner’s name</label><input id="nb" autocomplete="off">
-      <label class="f" for="sd">Day it started</label><input id="sd" type="date">
-      <button id="savesetup" type="button">Save details</button>
-      <div class="msg" id="smsg" role="status"></div>
+    <div class="card" id="needcfg" style="display:none">
+      <h2>One setup step</h2>
+      <p style="margin:0">Live sharing isn’t switched on yet. Open <b>index.html</b> and paste your Firebase settings into <b>FIREBASE_CONFIG</b> at the top of the script, then reload.</p>
+    </div>
+    <div id="pair" style="display:none" class="grid2">
+      <div class="card">
+        <h2>Start our space</h2>
+        <label class="f" for="cn">Your name</label><input id="cn" autocomplete="off">
+        <label class="f" for="cd">Day it started</label><input id="cd" type="date">
+        <button id="create" type="button">Create our space</button>
+        <div class="msg" id="cmsg" role="status"></div>
+      </div>
+      <div class="card">
+        <h2>Join my partner</h2>
+        <label class="f" for="jn">Your name</label><input id="jn" autocomplete="off">
+        <label class="f" for="jc">Invite code</label><input id="jc" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <button id="join" type="button">Join</button>
+        <div class="msg" id="jmsg" role="status"></div>
+      </div>
+    </div>
+    <div id="manage" style="display:none">
+      <div class="card">
+        <h2>Our space</h2>
+        <label class="f" for="mynm">Your name</label><input id="mynm" autocomplete="off">
+        <label class="f" for="sd">Day it started</label><input id="sd" type="date">
+        <button id="saveme" type="button">Save</button>
+        <div class="msg" id="smsg" role="status"></div>
+      </div>
+      <div class="card">
+        <h2>Invite your partner</h2>
+        <p class="date" style="margin:0">Send this link. Anyone who has it can read and write your answers, so share it only with them.</p>
+        <div class="code" id="link"></div>
+        <div class="actions"><button id="copy" type="button">Copy invite link</button><button id="leave" class="ghost" type="button">Disconnect this device</button></div>
+        <div class="msg" id="lmsg" role="status"></div>
+      </div>
     </div>
   </section>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
-(function(){
-  var KEY='our-constellation-v1';
-  var S={a:'',b:'',start:'',stars:[],answers:{},swaps:{}};
-  try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){
-    S.a=p.a||'';S.b=p.b||'';S.start=p.start||'';
-    S.stars=Array.isArray(p.stars)?p.stars:[];
-    S.answers=(p.answers&&typeof p.answers==='object')?p.answers:{};
-    S.swaps=(p.swaps&&typeof p.swaps==='object')?p.swaps:{};
-  }}}catch(e){}
-  function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-  var $=function(i){return document.getElementById(i)};
-  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+<script type="module">
+/* ============ PASTE YOUR FIREBASE SETTINGS HERE ============ */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDKY9CLUE9Ssa7qtF8oV4cCC764GrdOm1s",
+  authDomain: "our-constellation-ee5f8.firebaseapp.com",
+  databaseURL: "https://our-constellation-ee5f8-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "our-constellation-ee5f8",
+  appId: "1:86614266586:web:67e7e3f17f30243b91cbe3"
+};
+/* ============================================================ */
 
-  /* ---------- questions ---------- */
-  var CATS=['Romantic','Deep','Useful','Playful'];
-  var Q=[
-   [ "What’s a small thing I do that makes you feel most loved?",
-     "Describe the moment you realised you liked me.",
-     "What’s a memory of us you replay when you need a smile?",
-     "What would our perfect lazy Sunday look like?",
-     "What song feels like us, and why?",
-     "Where would you take me for a surprise weekend?",
-     "What’s something I do that you secretly adore?",
-     "What was your honest first impression of me?",
-     "What’s one thing you’d like us to do more of, just for fun?",
-     "If you could relive one day we’ve had, which would it be?",
-     "What’s a compliment you’ve been meaning to say out loud?",
-     "What does home feel like when you’re with me?",
-     "What’s a tiny ritual of ours you never want to lose?",
-     "What should the next chapter of our love story be called?",
-     "What’s the most romantic thing you’ve seen someone do, and how could we do our own version?",
-     "When have you felt proudest to be with me?" ],
-   [ "What’s been on your mind lately that you haven’t said yet?",
-     "What’s a dream you’ve kept quiet about?",
-     "How do you like to be comforted when you’re stressed?",
-     "What do you need a little more of from me this month?",
-     "What’s a fear that has shaped how you love?",
-     "Where do you see us in five years?",
-     "What’s something you’ve forgiven yourself for recently?",
-     "What value do you want our home to be built on?",
-     "When do you feel most understood by me?",
-     "What are you still learning about how to love well?",
-     "What did you want to be when you were small, and does any of it still pull at you?",
-     "What’s a belief of yours that has changed since we met?",
-     "When did you last feel really proud of yourself?",
-     "What’s one thing we should talk about more openly?",
-     "What makes you feel safe with me?",
-     "What part of your past do you wish I understood better?" ],
-   [ "What’s one chore you’d happily swap, and what would you take in return?",
-     "How are we doing with money this month? Is there anything to adjust?",
-     "What’s one thing on our shared to-do list that’s been stuck for too long?",
-     "What does a good week look like for us, with time together and time apart?",
-     "Is there a family or friend situation we should get on the same page about?",
-     "What’s one health habit we could start together?",
-     "What’s a savings goal we’d both be excited about?",
-     "In an argument, what helps you most in the moment?",
-     "What’s coming up next month that we should plan for?",
-     "What’s one change that would make our mornings smoother?",
-     "How should we split downtime and social plans this weekend?",
-     "What’s a trip or big purchase we should start planning?",
-     "How could I support your work or goals this week?",
-     "What’s one tradition we should start for the holidays?",
-     "What’s a decision we keep avoiding?",
-     "How can we make date night actually happen more often?" ],
-   [ "If we swapped lives for a day, what would you do first?",
-     "Pick the theme song for our next road trip.",
-     "What’s the weirdest thing you’d eat for a dare?",
-     "If we opened a business together, what would it be?",
-     "Which movie couple are we most like?",
-     "Which superpower would make our everyday life easier?",
-     "Plan a dinner party with any three guests, living or not. Who’s coming?",
-     "What silly name would you give our future pet, plant or car?",
-     "Rate our last date out of ten, and say what would make it an eleven.",
-     "What would we be famous for?",
-     "We have a free day and a thousand to spend only on fun. What do we do?",
-     "What’s the most “us” thing that’s ever happened?",
-     "What’s a cringe memory of yours that I should know about?",
-     "Which of us would last longer in a zombie film, and why?",
-     "Describe me as a dish.",
-     "What would our reality show be called?" ]
-  ];
+const CONFIGURED = FIREBASE_CONFIG.databaseURL && FIREBASE_CONFIG.databaseURL.indexOf('YOUR-PROJECT') === -1 && FIREBASE_CONFIG.apiKey.indexOf('PASTE') === -1;
+const DEVKEY = 'our-constellation-device-v2';
+const $ = id => document.getElementById(id);
+const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-  function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
-  function today(){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());}
-  function dayNum(s){var p=s.split('-');return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/86400000);}
-  function fmt(s){return parse(s).toLocaleDateString(undefined,{weekday:'short',year:'numeric',month:'short',day:'numeric'});}
-  function daysBetween(a,b){return Math.round((b-a)/86400000);}
-  function plural(n,w){return n+' '+w+(n===1?'':'s');}
-  function pick(dateKey){
-    var n=dayNum(dateKey)+(S.swaps[dateKey]||0);
-    var cat=((n%4)+4)%4,idx=((Math.floor(n/4)%16)+16)%16;
-    return {cat:CATS[cat],q:Q[cat][idx]};
-  }
-  var TK=key(today());
-  function hasText(a){return a&&((a.a1&&a.a1.trim())||(a.a2&&a.a2.trim()));}
-  function doneDates(){return Object.keys(S.answers).filter(function(k){return hasText(S.answers[k]);}).sort();}
+/* ---------- state ---------- */
+let DEV = {code:'', role:''};
+try{const r=localStorage.getItem(DEVKEY);if(r){const p=JSON.parse(r);if(p&&/^[a-z0-9]{12,40}$/.test(p.code||'')&&(p.role==='A'||p.role==='B'))DEV={code:p.code,role:p.role};}}catch(e){}
+function saveDev(){try{localStorage.setItem(DEVKEY,JSON.stringify(DEV));}catch(e){}}
+let D = {meta:{},answers:{},swaps:{},stars:{},typing:{}};
+let fb = null;          // {db, ref, onValue, set, update, remove, get, onDisconnect}
+let online = false, firstSnap = true, lastOther = '', lastDone = 0, dirty = false, unsub = null;
+const other = () => DEV.role==='A'?'B':'A';
 
-  /* ---------- tabs ---------- */
-  function showTab(name){
-    ['today','journal','stars','us'].forEach(function(n){
-      $('p-'+n).classList.toggle('on',n===name);
-      $('t-'+n).setAttribute('aria-selected',String(n===name));
-    });
-  }
-  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){b.onclick=function(){showTab(b.getAttribute('data-p'));};});
+/* ---------- questions ---------- */
+const CATS=['Romantic','Deep','Useful','Playful'];
+const Q=[
+ ["What’s a small thing I do that makes you feel most loved?","Describe the moment you realised you liked me.","What’s a memory of us you replay when you need a smile?","What would our perfect lazy Sunday look like?","What song feels like us, and why?","Where would you take me for a surprise weekend?","What’s something I do that you secretly adore?","What was your honest first impression of me?","What’s one thing you’d like us to do more of, just for fun?","If you could relive one day we’ve had, which would it be?","What’s a compliment you’ve been meaning to say out loud?","What does home feel like when you’re with me?","What’s a tiny ritual of ours you never want to lose?","What should the next chapter of our love story be called?","What’s the most romantic thing you’ve seen someone do, and how could we do our own version?","When have you felt proudest to be with me?"],
+ ["What’s been on your mind lately that you haven’t said yet?","What’s a dream you’ve kept quiet about?","How do you like to be comforted when you’re stressed?","What do you need a little more of from me this month?","What’s a fear that has shaped how you love?","Where do you see us in five years?","What’s something you’ve forgiven yourself for recently?","What value do you want our home to be built on?","When do you feel most understood by me?","What are you still learning about how to love well?","What did you want to be when you were small, and does any of it still pull at you?","What’s a belief of yours that has changed since we met?","When did you last feel really proud of yourself?","What’s one thing we should talk about more openly?","What makes you feel safe with me?","What part of your past do you wish I understood better?"],
+ ["What’s one chore you’d happily swap, and what would you take in return?","How are we doing with money this month? Is there anything to adjust?","What’s one thing on our shared to-do list that’s been stuck for too long?","What does a good week look like for us, with time together and time apart?","Is there a family or friend situation we should get on the same page about?","What’s one health habit we could start together?","What’s a savings goal we’d both be excited about?","In an argument, what helps you most in the moment?","What’s coming up next month that we should plan for?","What’s one change that would make our mornings smoother?","How should we split downtime and social plans this weekend?","What’s a trip or big purchase we should start planning?","How could I support your work or goals this week?","What’s one tradition we should start for the holidays?","What’s a decision we keep avoiding?","How can we make date night actually happen more often?"],
+ ["If we swapped lives for a day, what would you do first?","Pick the theme song for our next road trip.","What’s the weirdest thing you’d eat for a dare?","If we opened a business together, what would it be?","Which movie couple are we most like?","Which superpower would make our everyday life easier?","Plan a dinner party with any three guests, living or not. Who’s coming?","What silly name would you give our future pet, plant or car?","Rate our last date out of ten, and say what would make it an eleven.","What would we be famous for?","We have a free day and a thousand to spend only on fun. What do we do?","What’s the most “us” thing that’s ever happened?","What’s a cringe memory of yours that I should know about?","Which of us would last longer in a zombie film, and why?","Describe me as a dish.","What would our reality show be called?"]
+];
 
-  /* ---------- today ---------- */
-  var saved=false;
-  function names(){return {a:S.a||'You',b:S.b||'Partner'};}
-  function renderToday(){
-    var rec=S.answers[TK],pk=pick(TK);
-    saved=!!(rec&&hasText(rec));
-    var q=saved&&rec.q?rec.q:pk.q,cat=saved&&rec.cat?rec.cat:pk.cat;
-    $('cat').textContent=cat;$('tdate').textContent=fmt(TK);$('q').textContent=q;
-    var nm=names();$('l1').textContent=nm.a+(S.a?'':'’s answer');$('l2').textContent=nm.b+(S.b?'':'’s answer');
-    if(S.a)$('l1').textContent=S.a+'’s answer';if(S.b)$('l2').textContent=S.b+'’s answer';
-    if(saved){$('a1').value=rec.a1||'';$('a2').value=rec.a2||'';}
-    $('swap').style.display=saved?'none':'';
-    $('save').textContent=saved?'Update answers':'Save today’s answers';
-    var d=doneDates(),st=streak();
-    $('streak').textContent='';
-    function pill(b,t){var s=document.createElement('span');var bb=document.createElement('b');bb.textContent=b;s.appendChild(bb);s.appendChild(document.createTextNode(' '+t));$('streak').appendChild(s);}
-    pill(st,st===1?'day streak':'day streak');pill(d.length,d.length===1?'question answered':'questions answered');
-    renderNext();
-  }
-  function streak(){
-    var d=today(),n=0;
-    var set={};doneDates().forEach(function(k){set[k]=1;});
-    if(!set[key(d)])d.setDate(d.getDate()-1);
-    while(set[key(d)]){n++;d.setDate(d.getDate()-1);}
-    return n;
-  }
-  $('swap').onclick=function(){S.swaps[TK]=(S.swaps[TK]||0)+1;persist();$('a1').value='';$('a2').value='';renderToday();};
-  [['c1','a1'],['c2','a2']].forEach(function(p){
-    $(p[0]).onclick=function(){var t=$(p[1]);var on=!t.classList.contains('cover');t.classList.toggle('cover',on);this.setAttribute('aria-pressed',String(on));this.textContent=on?'Show':'Cover';};
+/* ---------- helpers ---------- */
+const keyOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);};
+const todayD=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());};
+const dayNum=s=>{const p=s.split('-');return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/86400000);};
+const fmt=s=>parse(s).toLocaleDateString(undefined,{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+const daysBetween=(a,b)=>Math.round((b-a)/86400000);
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+let TK=keyOf(todayD());
+function pick(dk){const n=dayNum(dk)+(+((D.swaps||{})[dk])||0);const cat=((n%4)+4)%4,idx=((Math.floor(n/4)%16)+16)%16;return {cat:CATS[cat],q:Q[cat][idx]};}
+const txt=(rec,r)=>{const v=rec&&rec[r];return v&&typeof v.t==='string'?v.t.trim():'';};
+const nameOf=r=>((D.meta.names||{})[r]||'').trim();
+function bothDates(){return Object.keys(D.answers).filter(k=>txt(D.answers[k],'A')&&txt(D.answers[k],'B')).sort();}
+function anyDates(){return Object.keys(D.answers).filter(k=>txt(D.answers[k],'A')||txt(D.answers[k],'B')).sort();}
+function streak(){const set={};bothDates().forEach(k=>set[k]=1);const d=todayD();if(!set[keyOf(d)])d.setDate(d.getDate()-1);let n=0;while(set[keyOf(d)]){n++;d.setDate(d.getDate()-1);}return n;}
+function sortedStars(){return Object.keys(D.stars||{}).map(id=>Object.assign({id},D.stars[id])).filter(s=>s.date&&s.title).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),4200);}
+function rid(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');}
+
+/* ---------- tabs ---------- */
+function showTab(name){['today','journal','stars','us'].forEach(n=>{$('p-'+n).classList.toggle('on',n===name);$('t-'+n).setAttribute('aria-selected',String(n===name));});}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.getAttribute('data-p')));
+
+/* ---------- renderers ---------- */
+function connected(){return !!(fb&&DEV.code);}
+function renderStatus(){
+  $('dot').classList.toggle('on',connected()&&online);
+  $('status').textContent=!CONFIGURED?'Sharing not set up':!DEV.code?'Not connected':(online?'Live':'Connecting…');
+}
+function renderHero(){
+  const h=$('hero');h.textContent='';
+  const add=(c,t)=>{const d=document.createElement('div');d.className=c;d.textContent=t;h.appendChild(d);};
+  if(!D.meta.start){add('names','Welcome');add('big display','Us');add('unit','Connect in the Us tab to begin.');return;}
+  const t=daysBetween(parse(D.meta.start),todayD());
+  const nm=[nameOf('A'),nameOf('B')].filter(Boolean).join(' & ');
+  add('names',nm||'Together');add('big display',t<0?'Soon':String(t));
+  add('unit',t<0?'until your story begins':(t===1?'day together':'days together'));
+}
+const filled=()=>{const n=bothDates().length;return n===0?0:((n-1)%30)+1;};
+function renderCaption(){
+  const n=bothDates().length,hearts=Math.floor(n/30);
+  $('cap1').textContent=n?(filled()+' of 30 stars lit'+(hearts?' · '+plural(hearts,'heart')+' completed':'')):'A star lights when you both answer';
+}
+function renderToday(){
+  const rec=D.answers[TK]||{},pk=pick(TK);
+  $('cat').textContent=rec.cat||pk.cat;$('tdate').textContent=fmt(TK);$('q').textContent=rec.q||pk.q;
+  const on=connected();
+  $('notconn').style.display=on?'none':'block';$('answerwrap').style.display=on?'':'none';
+  if(!on){renderNext();$('streak').textContent='';return;}
+  const me=DEV.role,ot=other(),mine=txt(rec,me),theirs=txt(rec,ot);
+  const mn=nameOf(me),on2=nameOf(ot)||'Your partner';
+  $('l1').textContent=(mn||'You')+(mn?'':'')+' (you)';$('l2').textContent=on2;
+  const ta=$('a1');if(!dirty&&document.activeElement!==ta)ta.value=mine;
+  const box=$('a2');
+  if(theirs){box.textContent=theirs;box.classList.remove('wait');}
+  else{box.textContent=mine?('Waiting for '+on2+'…'):'Their answer will appear here as soon as they share it.';box.classList.add('wait');}
+  const tg=D.typing&&D.typing[ot];const isTyping=!theirs&&tg&&Math.abs(Date.now()-tg)<8000;
+  $('typing').textContent=isTyping?on2+' is typing…':'';
+  if(isTyping){clearTimeout(renderToday.h);renderToday.h=setTimeout(renderToday,8200-Math.abs(Date.now()-tg));}
+  $('swap').style.display=(!mine&&!theirs)?'':'none';
+  $('save').textContent=mine?'Update my answer':'Share my answer';
+  const st=$('streak');st.textContent='';
+  const pill=(b,t)=>{const s=document.createElement('span');const bb=document.createElement('b');bb.textContent=b;s.appendChild(bb);s.appendChild(document.createTextNode(' '+t));st.appendChild(s);};
+  pill(streak(),'day streak');pill(bothDates().length,'stars lit together');
+  if(mine&&theirs){const s=document.createElement('span');s.textContent='You both answered today.';st.appendChild(s);}
+  renderNext();
+}
+function renderNext(){
+  const el=$('next');el.textContent='';
+  const line=(b,r)=>{const p=document.createElement('p');const bb=document.createElement('b');bb.textContent=b;p.appendChild(bb);p.appendChild(document.createTextNode(r));el.appendChild(p);};
+  if(!D.meta.start){line('Connect your space',' in the Us tab to see your next milestones.');return;}
+  const s=parse(D.meta.start),t=todayD(),days=daysBetween(s,t);
+  if(days<0){line('Your story begins',' in '+plural(-days,'day')+'.');return;}
+  const nh=(Math.floor(days/100)+1)*100;
+  let ann=new Date(t.getFullYear(),s.getMonth(),s.getDate());if(ann<=t)ann=new Date(t.getFullYear()+1,s.getMonth(),s.getDate());
+  const yrs=ann.getFullYear()-s.getFullYear();
+  line('Day '+nh,' arrives in '+plural(nh-days,'day')+'.');
+  line(yrs+(yrs===1?' year':' years'),' together in '+plural(daysBetween(t,ann),'day')+', on '+ann.toLocaleDateString(undefined,{month:'long',day:'numeric'})+'.');
+}
+function renderJournal(){
+  const ul=$('jlist');ul.textContent='';
+  const ds=anyDates().reverse();
+  if(!ds.length){const li=document.createElement('li');li.className='empty';li.textContent='No answers yet. Answer today’s question and it will appear here.';ul.appendChild(li);return;}
+  ds.forEach(k=>{
+    const r=D.answers[k],li=document.createElement('li');li.className='j';
+    const top=document.createElement('div');top.className='date';top.textContent=fmt(k)+(r.cat?' · '+r.cat:'');
+    const q=document.createElement('div');q.className='jq';q.textContent=r.q||'';
+    li.appendChild(top);li.appendChild(q);
+    ['A','B'].forEach(role=>{const t=txt(r,role);if(!t)return;const p=document.createElement('p');p.className='ja';const s=document.createElement('span');s.textContent=(nameOf(role)||(role==='A'?'Partner 1':'Partner 2'))+': ';p.appendChild(s);p.appendChild(document.createTextNode(t));li.appendChild(p);});
+    ul.appendChild(li);
   });
-  $('save').onclick=function(){
-    var a1=$('a1').value.trim(),a2=$('a2').value.trim();
-    if(!a1&&!a2){$('tmsg').textContent='Write at least one answer first.';return;}
-    var pk=pick(TK),existing=S.answers[TK],wasNew=!(existing&&hasText(existing));
-    S.answers[TK]={q:existing&&existing.q?existing.q:pk.q,cat:existing&&existing.cat?existing.cat:pk.cat,a1:a1,a2:a2};
-    persist();
-    ['c1','c2'].forEach(function(id,i){var t=$(i?'a2':'a1');t.classList.remove('cover');$(id).setAttribute('aria-pressed','false');$(id).textContent='Cover';});
-    $('tmsg').textContent=wasNew?'Saved. A new star just lit up.':'Updated.';
-    renderToday();renderJournal();renderCaption();
-    if(wasNew)burst();
-  };
+}
+function renderMilestones(){
+  const ul=$('mlist');ul.textContent='';
+  const arr=sortedStars().reverse();
+  if(!arr.length){const li=document.createElement('li');li.className='empty';li.textContent='No milestones yet. First date, first trip, first move-in: add the moments that matter.';ul.appendChild(li);return;}
+  arr.forEach(m=>{
+    const li=document.createElement('li');li.className='m';
+    const d=document.createElement('div');d.className='mdate';d.textContent=parse(m.date).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+    const c=document.createElement('div');const t=document.createElement('div');t.className='mt';t.textContent=m.title;c.appendChild(t);
+    if(m.note){const n=document.createElement('div');n.className='mn';n.textContent=m.note;c.appendChild(n);}
+    const x=document.createElement('button');x.className='ghost mini';x.textContent='Remove';x.setAttribute('aria-label','Remove '+m.title);
+    x.onclick=async()=>{if(!connected())return;try{await fb.remove(fb.ref(fb.db,'couples/'+DEV.code+'/stars/'+m.id));}catch(e){$('mmsg').textContent='Couldn’t remove that. Try again.';}};
+    li.appendChild(d);li.appendChild(c);li.appendChild(x);ul.appendChild(li);
+  });
+}
+function inviteLink(){return location.origin+location.pathname+'#join='+DEV.code;}
+function renderUs(){
+  $('needcfg').style.display=CONFIGURED?'none':'block';
+  $('pair').style.display=(CONFIGURED&&!DEV.code)?'grid':'none';
+  $('manage').style.display=(CONFIGURED&&DEV.code)?'block':'none';
+  if(DEV.code){
+    $('link').textContent=inviteLink();
+    if(document.activeElement!==$('mynm'))$('mynm').value=nameOf(DEV.role);
+    if(document.activeElement!==$('sd'))$('sd').value=D.meta.start||'';
+  }
+}
+function renderAll(){renderStatus();renderHero();renderCaption();renderToday();renderJournal();renderMilestones();renderUs();}
 
-  /* ---------- journal ---------- */
-  function renderJournal(){
-    var ul=$('jlist');ul.textContent='';
-    var ds=doneDates().reverse();
-    if(!ds.length){var li=document.createElement('li');li.className='empty';li.textContent='No answers yet. Answer today’s question and it will appear here.';ul.appendChild(li);return;}
-    ds.forEach(function(k){
-      var r=S.answers[k];var li=document.createElement('li');li.className='j';
-      var top=document.createElement('div');top.className='date';top.textContent=fmt(k)+' · '+(r.cat||'');
-      var q=document.createElement('div');q.className='jq';q.textContent=r.q||'';
-      li.appendChild(top);li.appendChild(q);
-      [[S.a||'You',r.a1],[S.b||'Partner',r.a2]].forEach(function(x){
-        if(!x[1])return;var p=document.createElement('p');p.className='ja';
-        var s=document.createElement('span');s.textContent=x[0]+': ';p.appendChild(s);p.appendChild(document.createTextNode(x[1]));li.appendChild(p);
-      });
-      ul.appendChild(li);
+/* ---------- firebase ---------- */
+async function initFb(){
+  if(!CONFIGURED)return;
+  try{
+    const V='10.12.2';
+    const app=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-app.js');
+    const dbm=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-database.js');
+    const a=app.initializeApp(FIREBASE_CONFIG);
+    fb={db:dbm.getDatabase(a),ref:dbm.ref,onValue:dbm.onValue,set:dbm.set,update:dbm.update,remove:dbm.remove,get:dbm.get,onDisconnect:dbm.onDisconnect};
+    fb.onValue(fb.ref(fb.db,'.info/connected'),s=>{online=!!s.val();renderStatus();});
+    if(DEV.code)listen();
+    renderAll();
+  }catch(e){$('status').textContent='Couldn’t load Firebase';}
+}
+function listen(){
+  if(unsub){unsub();unsub=null;}
+  firstSnap=true;
+  unsub=fb.onValue(fb.ref(fb.db,'couples/'+DEV.code),snap=>{
+    const v=snap.val()||{};
+    const prevDone=lastDone;
+    D={meta:v.meta||{},answers:v.answers||{},swaps:v.swaps||{},stars:v.stars||{},typing:v.typing||{}};
+    const cur=txt(D.answers[TK],other());
+    if(!firstSnap&&cur&&cur!==lastOther)toast((nameOf(other())||'Your partner')+' just answered.');
+    lastOther=cur;
+    const nd=bothDates().length;
+    if(!firstSnap&&nd>prevDone)burst();
+    lastDone=nd;firstSnap=false;
+    renderAll();
+  },err=>{$('status').textContent='No access. Check your database rules.';});
+  try{fb.onDisconnect(fb.ref(fb.db,'couples/'+DEV.code+'/typing/'+DEV.role)).remove();}catch(e){}
+}
+async function createSpace(){
+  const name=$('cn').value.trim(),sd=$('cd').value;
+  if(!name||!sd){$('cmsg').textContent='Add your name and the start date.';return;}
+  if(!fb){$('cmsg').textContent='Still loading. Try again in a moment.';return;}
+  const code=rid(16);
+  try{
+    await fb.set(fb.ref(fb.db,'couples/'+code+'/meta'),{start:sd,names:{A:name}});
+    DEV={code,role:'A'};saveDev();listen();showTab('us');
+  }catch(e){$('cmsg').textContent='Couldn’t create the space. Check your database rules.';}
+}
+async function joinSpace(){
+  const name=$('jn').value.trim();let code=$('jc').value.trim().toLowerCase();
+  const m=code.match(/join=([a-z0-9]+)/);if(m)code=m[1];
+  if(!name||!/^[a-z0-9]{12,40}$/.test(code)){$('jmsg').textContent='Add your name and a valid invite code.';return;}
+  if(!fb){$('jmsg').textContent='Still loading. Try again in a moment.';return;}
+  try{
+    const snap=await fb.get(fb.ref(fb.db,'couples/'+code+'/meta'));
+    if(!snap.exists()){$('jmsg').textContent='No space found with that code.';return;}
+    await fb.set(fb.ref(fb.db,'couples/'+code+'/meta/names/B'),name);
+    DEV={code,role:'B'};saveDev();
+    try{history.replaceState(null,'',location.pathname);}catch(e){}
+    listen();showTab('today');
+  }catch(e){$('jmsg').textContent='Couldn’t join. Check the code and try again.';}
+}
+$('create').onclick=createSpace;$('join').onclick=joinSpace;
+$('saveme').onclick=async()=>{
+  const nm=$('mynm').value.trim(),sd=$('sd').value;
+  if(!sd){$('smsg').textContent='Pick the day it started.';return;}
+  try{await fb.update(fb.ref(fb.db,'couples/'+DEV.code+'/meta'),{start:sd});if(nm)await fb.set(fb.ref(fb.db,'couples/'+DEV.code+'/meta/names/'+DEV.role),nm);$('smsg').textContent='Saved.';}catch(e){$('smsg').textContent='Couldn’t save. Try again.';}
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(inviteLink());$('lmsg').textContent='Link copied.';}catch(e){$('lmsg').textContent='Select the link above and copy it.';}};
+$('leave').onclick=()=>{if(unsub){unsub();unsub=null;}DEV={code:'',role:''};saveDev();D={meta:{},answers:{},swaps:{},stars:{},typing:{}};lastOther='';lastDone=0;renderAll();$('lmsg').textContent='';};
+
+/* today actions */
+let lastType=0;
+$('a1').addEventListener('input',()=>{
+  dirty=true;if(!connected())return;
+  const now=Date.now();if(now-lastType<2000)return;lastType=now;
+  fb.set(fb.ref(fb.db,'couples/'+DEV.code+'/typing/'+DEV.role),now).catch(()=>{});
+});
+$('save').onclick=async()=>{
+  if(!connected())return;
+  const t=$('a1').value.trim();
+  if(!t){$('tmsg').textContent='Write your answer first.';return;}
+  const rec=D.answers[TK]||{},pk=pick(TK),p={};
+  p['q']=rec.q||pk.q;p['cat']=rec.cat||pk.cat;p[DEV.role]={t:t,at:Date.now()};
+  try{
+    await fb.update(fb.ref(fb.db,'couples/'+DEV.code+'/answers/'+TK),p);
+    fb.remove(fb.ref(fb.db,'couples/'+DEV.code+'/typing/'+DEV.role)).catch(()=>{});
+    dirty=false;$('tmsg').textContent='Shared.';
+  }catch(e){$('tmsg').textContent='Couldn’t save. Check your connection and try again.';}
+};
+$('swap').onclick=async()=>{
+  if(!connected())return;
+  try{await fb.set(fb.ref(fb.db,'couples/'+DEV.code+'/swaps/'+TK),(+((D.swaps||{})[TK])||0)+1);}catch(e){$('tmsg').textContent='Couldn’t swap. Try again.';}
+};
+$('add').onclick=async()=>{
+  const d=$('md').value,t=$('mt').value.trim(),n=$('mn').value.trim();
+  if(!connected()){$('mmsg').textContent='Connect in the Us tab first.';return;}
+  if(!d||!t){$('mmsg').textContent='Add a date and what happened.';return;}
+  try{await fb.set(fb.ref(fb.db,'couples/'+DEV.code+'/stars/'+rid(10)),{date:d,title:t,note:n});$('md').value='';$('mt').value='';$('mn').value='';$('mmsg').textContent='Milestone added.';}
+  catch(e){$('mmsg').textContent='Couldn’t save. Try again.';}
+};
+
+/* ---------- canvas ---------- */
+const cv=$('c'),ctx=cv.getContext('2d');
+let W=0,H=0,dpr=1,dust=[],parts=[],shoots=[],nextShoot=1.5,lastSlot=-1,born=performance.now(),lastT=0;
+function rng(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>{s=s*16807%2147483647;return (s-1)/2147483646;};}
+function col(){const cs=getComputedStyle(document.documentElement);const g=n=>cs.getPropertyValue(n).trim();return{gold:g('--gold'),rose:g('--rose'),ink:g('--ink'),line:g('--line')};}
+function resize(){
+  dpr=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const r=rng(42);dust=[];for(let i=0;i<80;i++)dust.push({x:r()*W,y:r()*H,r:r()*1.1+.3,p:r()*6.28,s:r()*1.4+.5});
+  if(reduce)draw(performance.now());
+}
+function heartPt(t,sc){const x=16*Math.pow(Math.sin(t),3),y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);return{x:W/2+x*sc,y:H/2-(y+2.5)*sc};}
+const scale=()=>Math.min(H*0.8/30,W*0.62/33);
+const slot=i=>heartPt(Math.PI+(i/30)*Math.PI*2,scale());
+function burst(){
+  const f=filled();if(f<1)return;
+  const p=slot(f-1);lastSlot=f-1;born=performance.now();
+  if(reduce){draw(performance.now());return;}
+  for(let i=0;i<26;i++){const a=Math.random()*6.28,v=40+Math.random()*90;parts.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1});}
+}
+function draw(now){
+  const c=col(),t=now/1000,dt=Math.min(0.05,(now-lastT)/1000||0.016);lastT=now;
+  ctx.clearRect(0,0,W,H);
+  dust.forEach(d=>{ctx.globalAlpha=reduce?.5:.3+.35*Math.sin(t*d.s+d.p);ctx.fillStyle=c.ink;ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,6.28);ctx.fill();});
+  ctx.globalAlpha=1;
+  const sc=scale(),f=filled();
+  /* sun and planets */
+  const mg=Math.max(40,(W-33*sc)/2),sx=W-mg/2-4,sy=H*0.24,sr=Math.min(mg*0.13,16);
+  const PL=[{s:.9,ph:0.8,c:'#c9b79c',z:2},{s:.6,ph:2.4,c:'#e8b86d',z:2.8},{s:.42,ph:4.1,c:'#5aa9e6',z:3.2},{s:.28,ph:5.5,c:'#e0734f',z:2.6}];
+  const rxIn=sr*1.7,rxOut=Math.max(rxIn+12,mg*0.42);
+  ctx.strokeStyle=c.line;ctx.lineWidth=1;ctx.globalAlpha=.7;
+  PL.forEach((p,i)=>{const rx=rxIn+i*(rxOut-rxIn)/3;ctx.beginPath();ctx.ellipse(sx,sy,rx,rx*0.45,0,0,6.28);ctx.stroke();});
+  ctx.globalAlpha=1;
+  const sg=ctx.createRadialGradient(sx,sy,0,sx,sy,sr*3.4);
+  sg.addColorStop(0,'rgba(255,214,120,0.95)');sg.addColorStop(0.35,'rgba(255,170,70,0.35)');sg.addColorStop(1,'rgba(255,170,70,0)');
+  ctx.fillStyle=sg;ctx.beginPath();ctx.arc(sx,sy,sr*3.4,0,6.28);ctx.fill();
+  ctx.fillStyle='#ffc857';ctx.beginPath();ctx.arc(sx,sy,sr*(reduce?1:1+0.04*Math.sin(t*2)),0,6.28);ctx.fill();
+  PL.forEach((p,i)=>{const rx=rxIn+i*(rxOut-rxIn)/3,a=p.ph+(reduce?0:t*p.s);const px=sx+Math.cos(a)*rx,py=sy+Math.sin(a)*rx*0.45,pr=p.z*Math.min(1,0.5+mg/300);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(px,py,pr,0,6.28);ctx.fill();});
+  const lx=mg/2+4,ly=H*0.76+(reduce?0:Math.sin(t*0.5)*3),lr=Math.min(mg*0.12,14);
+  ctx.fillStyle='#b98cf0';ctx.beginPath();ctx.arc(lx,ly,lr,0,6.28);ctx.fill();
+  ctx.strokeStyle='#e9d6ff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(lx,ly,lr*1.9,lr*0.5,-0.35,0,6.28);ctx.stroke();
+  const ma=reduce?1:t*0.8;ctx.fillStyle='#e8e4f5';ctx.beginPath();ctx.arc(lx+Math.cos(ma)*lr*2.6,ly+Math.sin(ma)*lr*1.1,2.2,0,6.28);ctx.fill();
+  /* heart outline */
+  ctx.strokeStyle=c.line;ctx.lineWidth=1;ctx.setLineDash([3,7]);ctx.lineDashOffset=reduce?0:-t*6;
+  ctx.beginPath();for(let k=0;k<=120;k++){const q=heartPt(Math.PI+(k/120)*Math.PI*2,sc);k?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);}ctx.stroke();ctx.setLineDash([]);
+  if(f>1){ctx.strokeStyle=c.rose;ctx.globalAlpha=.55;ctx.lineWidth=1.4;ctx.beginPath();for(let i=0;i<f;i++){const p=slot(i);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);}ctx.stroke();ctx.globalAlpha=1;}
+  for(let j=0;j<30;j++){
+    const s=slot(j);
+    if(j<f){
+      const isLast=j===f-1,tw=reduce?1:1+.15*Math.sin(t*1.6+j),age=reduce?1:Math.min(1,(now-born)/600);
+      const r=(isLast?5.5:4)*tw*(isLast&&j===lastSlot?age:1);
+      const g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,r*4);g.addColorStop(0,isLast?c.gold:c.rose);g.addColorStop(1,'rgba(239,127,153,0)');
+      ctx.globalAlpha=.5;ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,r*4,0,6.28);ctx.fill();
+      ctx.globalAlpha=1;ctx.fillStyle=isLast?c.gold:c.rose;ctx.beginPath();ctx.arc(s.x,s.y,r,0,6.28);ctx.fill();
+    }else{ctx.globalAlpha=.45;ctx.fillStyle=c.line;ctx.beginPath();ctx.arc(s.x,s.y,2.2,0,6.28);ctx.fill();ctx.globalAlpha=1;}
+  }
+  sortedStars().slice(-10).forEach((m,i)=>{
+    const r=rng(parseInt(m.id.slice(-6),36)||(i+5));
+    const x=(i%2?W*(0.82+r()*0.12):W*(0.06+r()*0.12)),y=H*(0.12+r()*0.5),rad=3+r()*2+(reduce?0:Math.sin(t*1.2+i)*0.6);
+    ctx.fillStyle=c.gold;ctx.globalAlpha=.9;ctx.beginPath();
+    for(let a=0;a<8;a++){const rr=a%2?rad*0.45:rad*2.2,an=a*Math.PI/4,px=x+Math.cos(an)*rr,py=y+Math.sin(an)*rr;a?ctx.lineTo(px,py):ctx.moveTo(px,py);}
+    ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+  });
+  if(!reduce){
+    nextShoot-=dt;
+    if(nextShoot<=0){nextShoot=2.5+Math.random()*4.5;const th=0.45+Math.random()*0.3,sp=380+Math.random()*220;shoots.push({x:W*(0.35+Math.random()*0.65),y:H*Math.random()*0.35,vx:-Math.cos(th)*sp,vy:Math.sin(th)*sp,life:1});}
+    shoots=shoots.filter(s=>s.life>0);
+    shoots.forEach(s=>{
+      s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt*1.1;
+      const tx=s.x-s.vx*0.16,ty=s.y-s.vy*0.16,g=ctx.createLinearGradient(s.x,s.y,tx,ty);
+      g.addColorStop(0,c.gold);g.addColorStop(1,'rgba(242,200,121,0)');
+      ctx.globalAlpha=Math.max(0,s.life);ctx.strokeStyle=g;ctx.lineWidth=2;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(tx,ty);ctx.stroke();
+      ctx.fillStyle=c.gold;ctx.beginPath();ctx.arc(s.x,s.y,1.8,0,6.28);ctx.fill();
     });
-  }
-
-  /* ---------- milestones ---------- */
-  function sortedStars(){return S.stars.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});}
-  function renderMilestones(){
-    var ul=$('mlist');ul.textContent='';
-    var arr=sortedStars().reverse();
-    if(!arr.length){var li=document.createElement('li');li.className='empty';li.textContent='No milestones yet. First date, first trip, first move-in: add the moments that matter.';ul.appendChild(li);return;}
-    arr.forEach(function(m){
-      var li=document.createElement('li');li.className='m';
-      var d=document.createElement('div');d.className='mdate';d.textContent=parse(m.date).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
-      var c=document.createElement('div');var t=document.createElement('div');t.className='mt';t.textContent=m.title;c.appendChild(t);
-      if(m.note){var n=document.createElement('div');n.className='mn';n.textContent=m.note;c.appendChild(n);}
-      var x=document.createElement('button');x.className='ghost mini';x.textContent='Remove';x.setAttribute('aria-label','Remove '+m.title);
-      x.onclick=function(){S.stars=S.stars.filter(function(s){return s.id!==m.id;});persist();renderMilestones();};
-      li.appendChild(d);li.appendChild(c);li.appendChild(x);ul.appendChild(li);
-    });
-  }
-  $('add').onclick=function(){
-    var d=$('md').value,t=$('mt').value.trim(),n=$('mn').value.trim();
-    if(!d||!t){$('mmsg').textContent='Add a date and what happened.';return;}
-    S.stars.push({id:Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),date:d,title:t,note:n});
-    persist();$('md').value='';$('mt').value='';$('mn').value='';$('mmsg').textContent='Milestone added.';renderMilestones();
-  };
-
-  /* ---------- us ---------- */
-  $('savesetup').onclick=function(){
-    var sd=$('sd').value;
-    if(!sd){$('smsg').textContent='Pick the day it started.';return;}
-    S.a=$('na').value.trim();S.b=$('nb').value.trim();S.start=sd;persist();
-    $('smsg').textContent='Saved.';renderHero();renderCaption();renderToday();renderJournal();
-  };
-
-  /* ---------- hero, caption, next ---------- */
-  function renderHero(){
-    var h=$('hero');h.textContent='';
-    function div(c,t){var d=document.createElement('div');d.className=c;d.textContent=t;h.appendChild(d);}
-    if(!S.start){div('names','Welcome');div('big display','Us');div('unit','Add your start date in the Us tab.');return;}
-    var t=daysBetween(parse(S.start),today());
-    div('names',(S.a||S.b)?[S.a,S.b].filter(Boolean).join(' & '):'Together');
-    div('big display',t<0?'Soon':String(t));
-    div('unit',t<0?'until your story begins':(t===1?'day together':'days together'));
-  }
-  function filled(){var n=doneDates().length;return n===0?0:((n-1)%30)+1;}
-  function renderCaption(){
-    var n=doneDates().length,f=filled(),hearts=Math.floor(n/30);
-    $('cap1').textContent=n?(f+' of 30 stars lit in this heart'):'Answer a question to light your first star';
-    $('cap2').textContent=hearts?(plural(hearts,'heart')+' completed'):'';
-  }
-  function renderNext(){
-    var el=$('next');el.textContent='';
-    function line(b,rest){var p=document.createElement('p');var bb=document.createElement('b');bb.textContent=b;p.appendChild(bb);p.appendChild(document.createTextNode(rest));el.appendChild(p);}
-    if(!S.start){line('Set your start date',' in the Us tab to see your next milestones.');return;}
-    var s=parse(S.start),t=today(),days=daysBetween(s,t);
-    if(days<0){line('Your story begins',' in '+plural(-days,'day')+'.');return;}
-    var nh=(Math.floor(days/100)+1)*100;
-    var ann=new Date(t.getFullYear(),s.getMonth(),s.getDate());if(ann<=t)ann=new Date(t.getFullYear()+1,s.getMonth(),s.getDate());
-    var yrs=ann.getFullYear()-s.getFullYear();
-    line('Day '+nh,' arrives in '+plural(nh-days,'day')+'.');
-    line(yrs+(yrs===1?' year':' years'),' together in '+plural(daysBetween(t,ann),'day')+', on '+ann.toLocaleDateString(undefined,{month:'long',day:'numeric'})+'.');
-  }
-
-  /* ---------- canvas ---------- */
-  var cv=$('c'),ctx=cv.getContext('2d'),W=0,H=0,dpr=1,dust=[],parts=[],shoots=[],nextShoot=1.5,lastSlot=-1,born=performance.now();
-  function rng(seed){var s=seed%2147483647;if(s<=0)s+=2147483646;return function(){s=s*16807%2147483647;return (s-1)/2147483646;};}
-  function col(){var cs=getComputedStyle(document.documentElement);return{gold:cs.getPropertyValue('--gold').trim(),rose:cs.getPropertyValue('--rose').trim(),ink:cs.getPropertyValue('--ink').trim(),line:cs.getPropertyValue('--line').trim()};}
-  function resize(){
-    dpr=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
-    cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-    var r=rng(42);dust=[];for(var i=0;i<80;i++)dust.push({x:r()*W,y:r()*H,r:r()*1.1+.3,p:r()*6.28,s:r()*1.4+.5});
-    if(reduce)draw(performance.now());
-  }
-  function heartPt(t,sc){
-    var x=16*Math.pow(Math.sin(t),3),y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
-    return {x:W/2+x*sc,y:H/2-(y+2.5)*sc};
-  }
-  function scale(){return Math.min(H*0.8/30,W*0.62/33);}
-  function slot(i){return heartPt(Math.PI+(i/30)*Math.PI*2,scale());}
-  function burst(){
-    var f=filled();if(f<1)return;
-    var p=slot(f-1);lastSlot=f-1;born=performance.now();
-    if(reduce){draw(performance.now());return;}
-    for(var i=0;i<26;i++){var a=Math.random()*6.28,v=40+Math.random()*90;parts.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1});}
-  }
-  var lastT=0;
-  function draw(now){
-    var c=col(),t=now/1000,dt=Math.min(0.05,(now-lastT)/1000||0.016);lastT=now;
-    ctx.clearRect(0,0,W,H);
-    dust.forEach(function(d){ctx.globalAlpha=reduce?.5:.3+.35*Math.sin(t*d.s+d.p);ctx.fillStyle=c.ink;ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,6.28);ctx.fill();});
     ctx.globalAlpha=1;
-    var sc=scale(),f=filled();
-    /* sun and orbiting planets */
-    var mg=Math.max(40,(W-33*sc)/2),sx=W-mg/2-4,sy=H*0.24,sr=Math.min(mg*0.13,16);
-    var PL=[{s:.9,ph:0.8,c:'#c9b79c',z:2},{s:.6,ph:2.4,c:'#e8b86d',z:2.8},{s:.42,ph:4.1,c:'#5aa9e6',z:3.2},{s:.28,ph:5.5,c:'#e0734f',z:2.6}];
-    var rxIn=sr*1.7,rxOut=Math.max(rxIn+12,mg*0.42);
-    ctx.strokeStyle=c.line;ctx.lineWidth=1;ctx.globalAlpha=.7;
-    PL.forEach(function(p,i){var rx=rxIn+i*(rxOut-rxIn)/3;ctx.beginPath();ctx.ellipse(sx,sy,rx,rx*0.45,0,0,6.28);ctx.stroke();});
-    ctx.globalAlpha=1;
-    var sg=ctx.createRadialGradient(sx,sy,0,sx,sy,sr*3.4);
-    sg.addColorStop(0,'rgba(255,214,120,0.95)');sg.addColorStop(0.35,'rgba(255,170,70,0.35)');sg.addColorStop(1,'rgba(255,170,70,0)');
-    ctx.fillStyle=sg;ctx.beginPath();ctx.arc(sx,sy,sr*3.4,0,6.28);ctx.fill();
-    ctx.fillStyle='#ffc857';ctx.beginPath();ctx.arc(sx,sy,sr*(reduce?1:1+0.04*Math.sin(t*2)),0,6.28);ctx.fill();
-    PL.forEach(function(p,i){
-      var rx=rxIn+i*(rxOut-rxIn)/3,a=p.ph+(reduce?0:t*p.s);
-      var px=sx+Math.cos(a)*rx,py=sy+Math.sin(a)*rx*0.45,pr=p.z*Math.min(1,0.5+mg/300);
-      ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(px,py,pr,0,6.28);ctx.fill();
-    });
-    /* ringed planet with a moon */
-    var lx=mg/2+4,ly=H*0.76+(reduce?0:Math.sin(t*0.5)*3),lr=Math.min(mg*0.12,14);
-    ctx.fillStyle='#b98cf0';ctx.beginPath();ctx.arc(lx,ly,lr,0,6.28);ctx.fill();
-    ctx.strokeStyle='#e9d6ff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(lx,ly,lr*1.9,lr*0.5,-0.35,0,6.28);ctx.stroke();
-    var ma=reduce?1:t*0.8;
-    ctx.fillStyle='#e8e4f5';ctx.beginPath();ctx.arc(lx+Math.cos(ma)*lr*2.6,ly+Math.sin(ma)*lr*1.1,2.2,0,6.28);ctx.fill();
-    /* outline */
-    ctx.strokeStyle=c.line;ctx.lineWidth=1;ctx.setLineDash([3,7]);ctx.lineDashOffset=reduce?0:-t*6;
-    ctx.beginPath();for(var k=0;k<=120;k++){var q=heartPt(Math.PI+(k/120)*Math.PI*2,sc);k?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);}ctx.stroke();ctx.setLineDash([]);
-    /* connect filled */
-    if(f>1){ctx.strokeStyle=c.rose;ctx.globalAlpha=.55;ctx.lineWidth=1.4;ctx.beginPath();for(var i=0;i<f;i++){var p=slot(i);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);}ctx.stroke();ctx.globalAlpha=1;}
-    /* slots */
-    for(var j=0;j<30;j++){
-      var s=slot(j);
-      if(j<f){
-        var isLast=j===f-1,tw=reduce?1:1+.15*Math.sin(t*1.6+j);
-        var age=reduce?1:Math.min(1,(now-born)/600);
-        var r=(isLast?5.5:4)*tw*(isLast&&j===lastSlot?age:1);
-        var g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,r*4);
-        g.addColorStop(0,isLast?c.gold:c.rose);g.addColorStop(1,'rgba(239,127,153,0)');
-        ctx.globalAlpha=.5;ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,r*4,0,6.28);ctx.fill();
-        ctx.globalAlpha=1;ctx.fillStyle=isLast?c.gold:c.rose;ctx.beginPath();ctx.arc(s.x,s.y,r,0,6.28);ctx.fill();
-      }else{
-        ctx.globalAlpha=.45;ctx.fillStyle=c.line;ctx.beginPath();ctx.arc(s.x,s.y,2.2,0,6.28);ctx.fill();ctx.globalAlpha=1;
-      }
-    }
-    /* milestone stars in the sky margins */
-    var ms=sortedStars().slice(-10);
-    ms.forEach(function(m,i){
-      var r=rng(parseInt(m.id.slice(-6),36)||(i+5));
-      var x=(i%2?W*(0.82+r()*0.12):W*(0.06+r()*0.12)),y=H*(0.12+r()*0.76),rad=3+r()*2+(reduce?0:Math.sin(t*1.2+i)*0.6);
-      ctx.fillStyle=c.gold;ctx.globalAlpha=.9;
-      ctx.beginPath();
-      for(var a=0;a<8;a++){var rr=a%2?rad*0.45:rad*2.2,an=a*Math.PI/4;var px=x+Math.cos(an)*rr,py=y+Math.sin(an)*rr;a?ctx.lineTo(px,py):ctx.moveTo(px,py);}
-      ctx.closePath();ctx.fill();ctx.globalAlpha=1;
-    });
-    /* shooting stars */
-    if(!reduce){
-      nextShoot-=dt;
-      if(nextShoot<=0){
-        nextShoot=2.5+Math.random()*4.5;
-        var th=0.45+Math.random()*0.3,sp=380+Math.random()*220;
-        shoots.push({x:W*(0.35+Math.random()*0.65),y:H*Math.random()*0.35,vx:-Math.cos(th)*sp,vy:Math.sin(th)*sp,life:1});
-      }
-      shoots=shoots.filter(function(s){return s.life>0;});
-      shoots.forEach(function(s){
-        s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt*1.1;
-        var tx=s.x-s.vx*0.16,ty=s.y-s.vy*0.16;
-        var g=ctx.createLinearGradient(s.x,s.y,tx,ty);
-        g.addColorStop(0,c.gold);g.addColorStop(1,'rgba(242,200,121,0)');
-        ctx.globalAlpha=Math.max(0,s.life);ctx.strokeStyle=g;ctx.lineWidth=2;ctx.lineCap='round';
-        ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(tx,ty);ctx.stroke();
-        ctx.fillStyle=c.gold;ctx.beginPath();ctx.arc(s.x,s.y,1.8,0,6.28);ctx.fill();
-      });
-      ctx.globalAlpha=1;
-    }
-    /* particles */
-    parts=parts.filter(function(p){return p.life>0;});
-    parts.forEach(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt*1.1;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=c.gold;ctx.beginPath();ctx.arc(p.x,p.y,2,0,6.28);ctx.fill();});
-    ctx.globalAlpha=1;
   }
-  function loop(now){draw(now);requestAnimationFrame(loop);}
+  parts=parts.filter(p=>p.life>0);
+  parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt*1.1;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=c.gold;ctx.beginPath();ctx.arc(p.x,p.y,2,0,6.28);ctx.fill();});
+  ctx.globalAlpha=1;
+}
+function loop(now){draw(now);requestAnimationFrame(loop);}
 
-  /* ---------- init ---------- */
-  $('na').value=S.a;$('nb').value=S.b;$('sd').value=S.start;
-  renderHero();renderCaption();renderToday();renderJournal();renderMilestones();
-  resize();window.addEventListener('resize',resize);
-  if(!S.start)showTab('us');
-  if(!reduce)requestAnimationFrame(loop);
-})();
+/* ---------- init ---------- */
+const hm=location.hash.match(/join=([a-z0-9]+)/i);
+if(hm&&!DEV.code){$('jc').value=hm[1].toLowerCase();showTab('us');}
+else if(!DEV.code)showTab('us');
+renderAll();resize();window.addEventListener('resize',resize);
+if(!reduce)requestAnimationFrame(loop);
+initFb();
 </script>
 </body>
 </html>
