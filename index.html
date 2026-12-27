@@ -77,7 +77,7 @@ h2{font-size:1.25rem;margin-bottom:8px}
 <body>
 <div class="wrap">
   <div class="sky">
-    <canvas id="c" aria-label="A heart-shaped constellation. Each day you both answer lights one star."></canvas>
+    <canvas id="c" aria-label="A heart made of cats. Each day you both answer lights one cat."></canvas>
     <div class="hero" id="hero"></div>
   </div>
   <div class="caption"><span id="cap1"></span><span><span class="dot" id="dot"></span><span id="status">Not connected</span></span></div>
@@ -132,6 +132,15 @@ h2{font-size:1.25rem;margin-bottom:8px}
       <h2>One setup step</h2>
       <p style="margin:0">Live sharing isn’t switched on yet. Open <b>index.html</b> and paste your Firebase settings into <b>FIREBASE_CONFIG</b> at the top of the script, then reload.</p>
     </div>
+    <div class="card" id="signincard" style="display:none">
+      <h2>Sign in</h2>
+      <p class="date" style="margin:0">Use an email and password. You and your partner each make your own account, and your space follows you to any device you sign in on.</p>
+      <label class="f" for="em">Email</label><input id="em" type="email" autocomplete="email" autocapitalize="none" spellcheck="false">
+      <label class="f" for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+      <div class="actions"><button id="btnin" type="button">Sign in</button><button id="btnup" class="ghost" type="button">Create account</button><button id="btnforgot" class="ghost" type="button">Forgot password</button></div>
+      <div class="msg" id="amsg" role="status"></div>
+    </div>
+    <div class="date" id="acct" style="display:none;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><span id="acctmail"></span><button id="btnout" class="ghost mini" type="button">Sign out</button></div>
     <div id="pair" style="display:none" class="grid2">
       <div class="card">
         <h2>Start our space</h2>
@@ -155,13 +164,20 @@ h2{font-size:1.25rem;margin-bottom:8px}
         <label class="f" for="sd">Day it started</label><input id="sd" type="date">
         <button id="saveme" type="button">Save</button>
         <div class="msg" id="smsg" role="status"></div>
+        <div class="date" id="who"></div>
       </div>
       <div class="card">
         <h2>Invite your partner</h2>
-        <p class="date" style="margin:0">Send this link. Anyone who has it can read and write your answers, so share it only with them.</p>
+        <p class="date" style="margin:0">Send this link to your partner. A space holds exactly two people, so once they join, nobody else can get in.</p>
         <div class="code" id="link"></div>
-        <div class="actions"><button id="copy" type="button">Copy invite link</button><button id="leave" class="ghost" type="button">Disconnect this device</button></div>
+        <div class="actions"><button id="copy" type="button">Copy invite link</button></div>
         <div class="msg" id="lmsg" role="status"></div>
+      </div>
+      <div class="card">
+        <h2>Start from scratch</h2>
+        <p class="date" style="margin:0">Clear your answers and milestones but keep your space, or delete the space completely and remove everything from the database. Either of you can do this.</p>
+        <div class="actions"><button id="clearbtn" class="ghost" type="button">Clear answers and milestones</button><button id="delbtn" class="ghost" type="button">Delete the space</button></div>
+        <div class="msg" id="rmsg" role="status"></div>
       </div>
     </div>
   </section>
@@ -194,12 +210,13 @@ let online = false, firstSnap = true, lastOther = '', lastDone = 0, dirty = fals
 const other = () => DEV.role==='A'?'B':'A';
 
 /* ---------- questions ---------- */
-const CATS=['Romantic','Deep','Useful','Playful'];
+const CATS=['Romantic','Deep','Useful','Playful','Cat corner'];
 const Q=[
- ["What’s a small thing I do that makes you feel most loved?","Describe the moment you realised you liked me.","What’s a memory of us you replay when you need a smile?","What would our perfect lazy Sunday look like?","What song feels like us, and why?","Where would you take me for a surprise weekend?","What’s something I do that you secretly adore?","What was your honest first impression of me?","What’s one thing you’d like us to do more of, just for fun?","If you could relive one day we’ve had, which would it be?","What’s a compliment you’ve been meaning to say out loud?","What does home feel like when you’re with me?","What’s a tiny ritual of ours you never want to lose?","What should the next chapter of our love story be called?","What’s the most romantic thing you’ve seen someone do, and how could we do our own version?","When have you felt proudest to be with me?"],
- ["What’s been on your mind lately that you haven’t said yet?","What’s a dream you’ve kept quiet about?","How do you like to be comforted when you’re stressed?","What do you need a little more of from me this month?","What’s a fear that has shaped how you love?","Where do you see us in five years?","What’s something you’ve forgiven yourself for recently?","What value do you want our home to be built on?","When do you feel most understood by me?","What are you still learning about how to love well?","What did you want to be when you were small, and does any of it still pull at you?","What’s a belief of yours that has changed since we met?","When did you last feel really proud of yourself?","What’s one thing we should talk about more openly?","What makes you feel safe with me?","What part of your past do you wish I understood better?"],
- ["What’s one chore you’d happily swap, and what would you take in return?","How are we doing with money this month? Is there anything to adjust?","What’s one thing on our shared to-do list that’s been stuck for too long?","What does a good week look like for us, with time together and time apart?","Is there a family or friend situation we should get on the same page about?","What’s one health habit we could start together?","What’s a savings goal we’d both be excited about?","In an argument, what helps you most in the moment?","What’s coming up next month that we should plan for?","What’s one change that would make our mornings smoother?","How should we split downtime and social plans this weekend?","What’s a trip or big purchase we should start planning?","How could I support your work or goals this week?","What’s one tradition we should start for the holidays?","What’s a decision we keep avoiding?","How can we make date night actually happen more often?"],
- ["If we swapped lives for a day, what would you do first?","Pick the theme song for our next road trip.","What’s the weirdest thing you’d eat for a dare?","If we opened a business together, what would it be?","Which movie couple are we most like?","Which superpower would make our everyday life easier?","Plan a dinner party with any three guests, living or not. Who’s coming?","What silly name would you give our future pet, plant or car?","Rate our last date out of ten, and say what would make it an eleven.","What would we be famous for?","We have a free day and a thousand to spend only on fun. What do we do?","What’s the most “us” thing that’s ever happened?","What’s a cringe memory of yours that I should know about?","Which of us would last longer in a zombie film, and why?","Describe me as a dish.","What would our reality show be called?"]
+ ["What’s a small thing I do that makes you feel most loved?","Describe the moment you realised you liked me.","What’s a memory of us you replay when you need a smile?","What would our perfect lazy Sunday look like?","What song feels like us, and why?","Where would you take me for a surprise weekend?","What’s something I do that you secretly adore?","What was your honest first impression of me?","What’s one thing you’d like us to do more of, just for fun?","If you could relive one day we’ve had, which would it be?","What’s a compliment you’ve been meaning to say out loud?","What does home feel like when you’re with me?","What’s a tiny ritual of ours you never want to lose?","What should the next chapter of our love story be called?","What’s the most romantic thing you’ve seen someone do, and how could we do our own version?","When have you felt proudest to be with me?","What’s your favourite way for us to say goodnight?","If you wrote me a love letter right now, what would the first line be?","Which photo of us makes you smile the most?","What’s something I said early on that you still remember?","What’s the most thoughtful thing I’ve done for you?","How would you like to celebrate our next anniversary?","What’s a place that feels special now because of us?","What’s your favourite way I say “I love you” without words?","What’s a dream date that costs almost nothing?","What’s one thing about us you hope never changes?","When do you miss me most during the day?","What’s a small surprise I could plan for you this week?"],
+ ["What’s been on your mind lately that you haven’t said yet?","What’s a dream you’ve kept quiet about?","How do you like to be comforted when you’re stressed?","What do you need a little more of from me this month?","What’s a fear that has shaped how you love?","Where do you see us in five years?","What’s something you’ve forgiven yourself for recently?","What value do you want our home to be built on?","When do you feel most understood by me?","What are you still learning about how to love well?","What did you want to be when you were small, and does any of it still pull at you?","What’s a belief of yours that has changed since we met?","When did you last feel really proud of yourself?","What’s one thing we should talk about more openly?","What makes you feel safe with me?","What part of your past do you wish I understood better?","What’s something you’re proud of that you rarely talk about?","How has being with me changed you?","What does a good life look like to you in ten years?","What’s a lesson from your past that you’ve carried into us?","When do you feel most like yourself?","What’s a hard time you got through that shaped you?","What do you want us to get better at as a team?","How do you feel about the way we handle change?","What would you tell your younger self?","What’s a promise you’d like us to make to each other?","What do you need when you feel overwhelmed?","What’s a worry about the future you’d like to share with me?"],
+ ["What’s one chore you’d happily swap, and what would you take in return?","How are we doing with money this month? Is there anything to adjust?","What’s one thing on our shared to-do list that’s been stuck for too long?","What does a good week look like for us, with time together and time apart?","Is there a family or friend situation we should get on the same page about?","What’s one health habit we could start together?","What’s a savings goal we’d both be excited about?","In an argument, what helps you most in the moment?","What’s coming up next month that we should plan for?","What’s one change that would make our mornings smoother?","How should we split downtime and social plans this weekend?","What’s a trip or big purchase we should start planning?","How could I support your work or goals this week?","What’s one tradition we should start for the holidays?","What’s a decision we keep avoiding?","How can we make date night actually happen more often?","What’s one thing we should declutter or sort out this month?","How do you feel about our plans for the next holiday or long weekend?","What’s an appointment or admin task we’ve been putting off?","How are we doing on sleep, food and rest, and what would help?","What’s one boundary around work and phones that would help us?","What’s a household rule we should rethink?","What’s something we should budget for together?","What would make our weekends feel more restful?","How can we make it easier to talk when one of us is stressed?","What’s one skill we could learn together?","Who should we make more time for, and how?","What’s one thing I could do to make your week lighter?"],
+ ["If we swapped lives for a day, what would you do first?","Pick the theme song for our next road trip.","What’s the weirdest thing you’d eat for a dare?","If we opened a business together, what would it be?","Which movie couple are we most like?","Which superpower would make our everyday life easier?","Plan a dinner party with any three guests, living or not. Who’s coming?","What silly name would you give our future pet, plant or car?","Rate our last date out of ten, and say what would make it an eleven.","What would we be famous for?","We have a free day and a thousand to spend only on fun. What do we do?","What’s the most “us” thing that’s ever happened?","What’s a cringe memory of yours that I should know about?","Which of us would last longer in a zombie film, and why?","Describe me as a dish.","What would our reality show be called?","If we could live anywhere for a year, where would it be?","What would our team name be for a pub quiz?","Which fictional world would you move us to?","What’s our signature dish, real or imaginary?","If we had an entrance theme song, what would it be?","What’s the silliest argument we’ve ever had?","Who would play us in the movie of our life?","If we adopted a mascot, what would it be?","What’s the best prank you could pull on me, and how would I react?","What’s our most used inside joke?","If we opened a café, what would be on the menu?","Rank your top three things to do on a rainy day."],
+ ["If we adopted a cat tomorrow, what would we name it?","Which of us is more of a cat, and in what way?","What would our cat’s favourite spot in the house be?","If our cat could talk, what would it say about us?","What kind of cat are you: lazy loaf, midnight zoomer or lap sitter?","What cat video or meme always makes you laugh?","If we had a cat café, what would we call it?","What’s the most cat-like thing you do?","Describe our relationship as two cats sharing a sofa.","What would our cat’s Instagram account be called?","What cosy ritual would we do with a cat on a rainy evening?","If you were a cat for a day, what would you get up to?"]
 ];
 
 /* ---------- helpers ---------- */
@@ -211,7 +228,7 @@ const fmt=s=>parse(s).toLocaleDateString(undefined,{weekday:'short',year:'numeri
 const daysBetween=(a,b)=>Math.round((b-a)/86400000);
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 let TK=keyOf(todayD());
-function pick(dk){const n=dayNum(dk)+(+((D.swaps||{})[dk])||0);const cat=((n%4)+4)%4,idx=((Math.floor(n/4)%16)+16)%16;return {cat:CATS[cat],q:Q[cat][idx]};}
+function pick(dk){const n=dayNum(dk)+(+((D.swaps||{})[dk])||0);const cat=((n%5)+5)%5,L=Q[cat].length,idx=((Math.floor(n/5)%L)+L)%L;return {cat:CATS[cat],q:Q[cat][idx]};}
 const txt=(rec,r)=>{const v=rec&&rec[r];return v&&typeof v.t==='string'?v.t.trim():'';};
 const nameOf=r=>((D.meta.names||{})[r]||'').trim();
 function bothDates(){return Object.keys(D.answers).filter(k=>txt(D.answers[k],'A')&&txt(D.answers[k],'B')).sort();}
@@ -226,10 +243,10 @@ function showTab(name){['today','journal','stars','us'].forEach(n=>{$('p-'+n).cl
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.getAttribute('data-p')));
 
 /* ---------- renderers ---------- */
-function connected(){return !!(fb&&DEV.code);}
+function connected(){return !!(fb&&uid&&DEV.code);}
 function renderStatus(){
   $('dot').classList.toggle('on',connected()&&online);
-  $('status').textContent=!CONFIGURED?'Sharing not set up':!DEV.code?'Not connected':(online?'Live':'Connecting…');
+  $('status').textContent=!CONFIGURED?'Sharing not set up':!uid?'Signed out':!DEV.code?'Not connected':(online?'Live':'Connecting…');
 }
 function renderHero(){
   const h=$('hero');h.textContent='';
@@ -243,7 +260,7 @@ function renderHero(){
 const filled=()=>{const n=bothDates().length;return n===0?0:((n-1)%30)+1;};
 function renderCaption(){
   const n=bothDates().length,hearts=Math.floor(n/30);
-  $('cap1').textContent=n?(filled()+' of 30 stars lit'+(hearts?' · '+plural(hearts,'heart')+' completed':'')):'A star lights when you both answer';
+  $('cap1').textContent=n?(filled()+' of 30 cats lit'+(hearts?' · '+plural(hearts,'heart')+' completed':'')):'A little cat lights up when you both answer';
 }
 function renderToday(){
   const rec=D.answers[TK]||{},pk=pick(TK);
@@ -265,7 +282,7 @@ function renderToday(){
   $('save').textContent=mine?'Update my answer':'Share my answer';
   const st=$('streak');st.textContent='';
   const pill=(b,t)=>{const s=document.createElement('span');const bb=document.createElement('b');bb.textContent=b;s.appendChild(bb);s.appendChild(document.createTextNode(' '+t));st.appendChild(s);};
-  pill(streak(),'day streak');pill(bothDates().length,'stars lit together');
+  pill(streak(),'day streak');pill(bothDates().length,'cats lit together');
   if(mine&&theirs){const s=document.createElement('span');s.textContent='You both answered today.';st.appendChild(s);}
   renderNext();
 }
@@ -311,37 +328,73 @@ function renderMilestones(){
 function inviteLink(){return location.origin+location.pathname+'#join='+DEV.code;}
 function renderUs(){
   $('needcfg').style.display=CONFIGURED?'none':'block';
-  $('pair').style.display=(CONFIGURED&&!DEV.code)?'grid':'none';
-  $('manage').style.display=(CONFIGURED&&DEV.code)?'block':'none';
+  $('signincard').style.display=(CONFIGURED&&!uid)?'block':'none';
+  $('acct').style.display=(CONFIGURED&&uid)?'flex':'none';
+  $('acctmail').textContent='Signed in as '+email;
+  $('pair').style.display=(CONFIGURED&&uid&&!DEV.code)?'grid':'none';
+  $('manage').style.display=(CONFIGURED&&uid&&DEV.code)?'block':'none';
   if(DEV.code){
     $('link').textContent=inviteLink();
     if(document.activeElement!==$('mynm'))$('mynm').value=nameOf(DEV.role);
     if(document.activeElement!==$('sd'))$('sd').value=D.meta.start||'';
+    $('who').textContent=(D.members&&D.members.B)?'Both of you are connected.':'Waiting for your partner to join.';
   }
 }
 function renderAll(){renderStatus();renderHero();renderCaption();renderToday();renderJournal();renderMilestones();renderUs();}
 
 /* ---------- firebase ---------- */
+let uid='',email='',AM=null,AUTH=null;
+const EMPTY=()=>({meta:{},answers:{},swaps:{},stars:{},typing:{},members:{}});
+const CODE_RE=/^[a-z0-9]{12,40}$/;
 async function initFb(){
   if(!CONFIGURED)return;
   try{
-    const V='10.12.2';
-    const app=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-app.js');
-    const dbm=await import('https://www.gstatic.com/firebasejs/'+V+'/firebase-database.js');
+    const B='https://www.gstatic.com/firebasejs/10.12.2/';
+    const app=await import(B+'firebase-app.js');
+    const dbm=await import(B+'firebase-database.js');
+    const am=await import(B+'firebase-auth.js');
     const a=app.initializeApp(FIREBASE_CONFIG);
+    AUTH=am.getAuth(a);AM=am;
     fb={db:dbm.getDatabase(a),ref:dbm.ref,onValue:dbm.onValue,set:dbm.set,update:dbm.update,remove:dbm.remove,get:dbm.get,onDisconnect:dbm.onDisconnect};
     fb.onValue(fb.ref(fb.db,'.info/connected'),s=>{online=!!s.val();renderStatus();});
+    am.onAuthStateChanged(AUTH,onUser);
+  }catch(e){$('status').textContent='Couldn’t connect';}
+}
+function localReset(){
+  if(unsub){unsub();unsub=null;}
+  DEV={code:'',role:''};saveDev();D=EMPTY();lastOther='';lastDone=0;dirty=false;firstSnap=true;
+}
+async function onUser(user){
+  if(!user){uid='';email='';localReset();renderAll();return;}
+  uid=user.uid;email=user.email||'';
+  renderAll();
+  try{
+    if(!DEV.code){
+      const s=await fb.get(fb.ref(fb.db,'users/'+uid+'/space'));
+      const c=s.val();
+      if(typeof c==='string'&&CODE_RE.test(c)){DEV={code:c,role:'A'};saveDev();showTab('today');}
+    }
     if(DEV.code)listen();
-    renderAll();
-  }catch(e){$('status').textContent='Couldn’t load Firebase';}
+  }catch(e){}
+  renderAll();
+}
+function gone(msg){
+  localReset();
+  try{if(uid)fb.remove(fb.ref(fb.db,'users/'+uid+'/space')).catch(()=>{});}catch(e){}
+  renderAll();showTab('us');if(msg)toast(msg);
 }
 function listen(){
   if(unsub){unsub();unsub=null;}
   firstSnap=true;
   unsub=fb.onValue(fb.ref(fb.db,'couples/'+DEV.code),snap=>{
-    const v=snap.val()||{};
+    const v=snap.val();
+    if(!v){gone('This space no longer exists.');return;}
+    const mem=v.members||{};
+    const role=mem.A===uid?'A':(mem.B===uid?'B':'');
+    if(!role){gone('You don’t have access to this space.');return;}
+    if(DEV.role!==role){DEV.role=role;saveDev();}
     const prevDone=lastDone;
-    D={meta:v.meta||{},answers:v.answers||{},swaps:v.swaps||{},stars:v.stars||{},typing:v.typing||{}};
+    D={meta:v.meta||{},answers:v.answers||{},swaps:v.swaps||{},stars:v.stars||{},typing:v.typing||{},members:mem};
     const cur=txt(D.answers[TK],other());
     if(!firstSnap&&cur&&cur!==lastOther)toast((nameOf(other())||'Your partner')+' just answered.');
     lastOther=cur;
@@ -349,41 +402,91 @@ function listen(){
     if(!firstSnap&&nd>prevDone)burst();
     lastDone=nd;firstSnap=false;
     renderAll();
-  },err=>{$('status').textContent='No access. Check your database rules.';});
+  },err=>{gone('This space was reset, or you no longer have access.');});
   try{fb.onDisconnect(fb.ref(fb.db,'couples/'+DEV.code+'/typing/'+DEV.role)).remove();}catch(e){}
 }
+
+/* sign in */
+function authErr(e){
+  const c=e&&e.code||'';
+  if(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found')return 'That email or password isn’t right.';
+  if(c==='auth/email-already-in-use')return 'That email already has an account. Try Sign in.';
+  if(c==='auth/weak-password')return 'Use a password with at least 6 characters.';
+  if(c==='auth/invalid-email')return 'That email address doesn’t look right.';
+  if(c==='auth/too-many-requests')return 'Too many tries. Wait a minute and try again.';
+  if(c==='auth/operation-not-allowed')return 'Email/Password sign-in is not turned on in Firebase yet.';
+  return 'Couldn’t sign in. Check your connection and try again.';
+}
+function creds(){
+  const em=$('em').value.trim(),pw=$('pw').value;
+  if(!AM){$('amsg').textContent='Still loading. Try again in a moment.';return null;}
+  if(!em||!pw){$('amsg').textContent='Enter your email and password.';return null;}
+  return {em:em,pw:pw};
+}
+$('btnin').onclick=async()=>{const c=creds();if(!c)return;try{await AM.signInWithEmailAndPassword(AUTH,c.em,c.pw);$('amsg').textContent='';$('pw').value='';}catch(e){$('amsg').textContent=authErr(e);}};
+$('btnup').onclick=async()=>{const c=creds();if(!c)return;try{await AM.createUserWithEmailAndPassword(AUTH,c.em,c.pw);$('amsg').textContent='';$('pw').value='';}catch(e){$('amsg').textContent=authErr(e);}};
+$('btnforgot').onclick=async()=>{
+  const em=$('em').value.trim();
+  if(!AM){$('amsg').textContent='Still loading. Try again in a moment.';return;}
+  if(!em){$('amsg').textContent='Enter your email first.';return;}
+  try{await AM.sendPasswordResetEmail(AUTH,em);}catch(e){}
+  $('amsg').textContent='If that email has an account, a reset link is on its way.';
+};
+$('btnout').onclick=async()=>{try{await AM.signOut(AUTH);}catch(e){}};
+
 async function createSpace(){
   const name=$('cn').value.trim(),sd=$('cd').value;
   if(!name||!sd){$('cmsg').textContent='Add your name and the start date.';return;}
-  if(!fb){$('cmsg').textContent='Still loading. Try again in a moment.';return;}
+  if(!fb||!uid){$('cmsg').textContent='Sign in first.';return;}
   const code=rid(16);
   try{
-    await fb.set(fb.ref(fb.db,'couples/'+code+'/meta'),{start:sd,names:{A:name}});
-    DEV={code,role:'A'};saveDev();listen();showTab('us');
-  }catch(e){$('cmsg').textContent='Couldn’t create the space. Check your database rules.';}
+    await fb.set(fb.ref(fb.db,'couples/'+code),{members:{A:uid},meta:{start:sd,names:{A:name}}});
+    await fb.set(fb.ref(fb.db,'users/'+uid+'/space'),code);
+    DEV={code:code,role:'A'};saveDev();listen();showTab('us');
+  }catch(e){$('cmsg').textContent='Couldn’t create the space. Check that the rules are published.';}
 }
 async function joinSpace(){
   const name=$('jn').value.trim();let code=$('jc').value.trim().toLowerCase();
   const m=code.match(/join=([a-z0-9]+)/);if(m)code=m[1];
-  if(!name||!/^[a-z0-9]{12,40}$/.test(code)){$('jmsg').textContent='Add your name and a valid invite code.';return;}
-  if(!fb){$('jmsg').textContent='Still loading. Try again in a moment.';return;}
+  if(!name||!CODE_RE.test(code)){$('jmsg').textContent='Add your name and a valid invite code.';return;}
+  if(!fb||!uid){$('jmsg').textContent='Sign in first.';return;}
   try{
-    const snap=await fb.get(fb.ref(fb.db,'couples/'+code+'/meta'));
-    if(!snap.exists()){$('jmsg').textContent='No space found with that code.';return;}
-    await fb.set(fb.ref(fb.db,'couples/'+code+'/meta/names/B'),name);
-    DEV={code,role:'B'};saveDev();
+    let role='';
+    try{const s=await fb.get(fb.ref(fb.db,'couples/'+code+'/members'));const mm=s.val()||{};role=mm.A===uid?'A':(mm.B===uid?'B':'');}catch(e){}
+    if(!role){await fb.set(fb.ref(fb.db,'couples/'+code+'/members/B'),uid);role='B';}
+    await fb.set(fb.ref(fb.db,'couples/'+code+'/meta/names/'+role),name);
+    await fb.set(fb.ref(fb.db,'users/'+uid+'/space'),code);
+    DEV={code:code,role:role};saveDev();
     try{history.replaceState(null,'',location.pathname);}catch(e){}
     listen();showTab('today');
-  }catch(e){$('jmsg').textContent='Couldn’t join. Check the code and try again.';}
+  }catch(e){$('jmsg').textContent='Couldn’t join. The code may be wrong, or this space already has two people.';}
 }
 $('create').onclick=createSpace;$('join').onclick=joinSpace;
+
+function twoStep(id,confirmText,run){
+  const b=$(id),base=b.textContent;let t=null;
+  b.onclick=async()=>{
+    if(t){clearTimeout(t);t=null;b.textContent=base;await run();return;}
+    b.textContent=confirmText;t=setTimeout(()=>{t=null;b.textContent=base;},6000);
+  };
+}
+twoStep('clearbtn','Tap again to clear everything',async()=>{
+  if(!connected())return;
+  try{await fb.update(fb.ref(fb.db,'couples/'+DEV.code),{answers:null,stars:null,swaps:null,typing:null});$('rmsg').textContent='Answers and milestones cleared. Your space is still here.';}
+  catch(e){$('rmsg').textContent='Couldn’t clear. Try again.';}
+});
+twoStep('delbtn','Tap again to delete the space',async()=>{
+  if(!connected())return;
+  try{await fb.remove(fb.ref(fb.db,'couples/'+DEV.code));gone('Space deleted. Everything was removed from the database.');}
+  catch(e){$('rmsg').textContent='Couldn’t delete. Try again.';}
+});
+
 $('saveme').onclick=async()=>{
   const nm=$('mynm').value.trim(),sd=$('sd').value;
   if(!sd){$('smsg').textContent='Pick the day it started.';return;}
   try{await fb.update(fb.ref(fb.db,'couples/'+DEV.code+'/meta'),{start:sd});if(nm)await fb.set(fb.ref(fb.db,'couples/'+DEV.code+'/meta/names/'+DEV.role),nm);$('smsg').textContent='Saved.';}catch(e){$('smsg').textContent='Couldn’t save. Try again.';}
 };
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(inviteLink());$('lmsg').textContent='Link copied.';}catch(e){$('lmsg').textContent='Select the link above and copy it.';}};
-$('leave').onclick=()=>{if(unsub){unsub();unsub=null;}DEV={code:'',role:''};saveDev();D={meta:{},answers:{},swaps:{},stars:{},typing:{}};lastOther='';lastDone=0;renderAll();$('lmsg').textContent='';};
 
 /* today actions */
 let lastType=0;
@@ -421,10 +524,81 @@ const cv=$('c'),ctx=cv.getContext('2d');
 let W=0,H=0,dpr=1,dust=[],parts=[],shoots=[],nextShoot=1.5,lastSlot=-1,born=performance.now(),lastT=0;
 function rng(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>{s=s*16807%2147483647;return (s-1)/2147483646;};}
 function col(){const cs=getComputedStyle(document.documentElement);const g=n=>cs.getPropertyValue(n).trim();return{gold:g('--gold'),rose:g('--rose'),ink:g('--ink'),line:g('--line')};}
+const PALS=[
+ {b:'#e8943a',d:'#b9661a',s:'#b9661a',eye:'#7ddc6a',o:'rgba(40,20,10,0.6)'},
+ {b:'#9aa3b5',d:'#6f7890',s:'#6f7890',eye:'#ffd84d',o:'rgba(30,30,50,0.6)'},
+ {b:'#33333f',d:'#22222b',s:null,eye:'#ffd84d',o:'#9a93cf'},
+ {b:'#f3e6cc',d:'#d3b98a',s:null,eye:'#6fc3ff',o:'rgba(60,40,20,0.55)'},
+ {b:'#b07e55',d:'#80583a',s:'#80583a',eye:'#9fe870',o:'rgba(40,25,15,0.6)'},
+ {b:'#f7f2ee',d:'#cfc6bd',s:null,eye:'#6fc3ff',o:'rgba(60,50,70,0.55)'}
+];
+let drift=[],walkers=[],sitters=[],INK='#fff';
+function drawHead(u,pal,tt,ph){
+  const bl=(tt+ph)%4,blink=bl>3.8?Math.sin((bl-3.8)/0.2*Math.PI):0;
+  const tw=(tt*0.6+ph*1.7)%7,ear=tw>6.5?Math.sin((tw-6.5)/0.5*Math.PI)*0.35:0;
+  const lw=Math.max(1,u*0.09);
+  ctx.lineWidth=lw;ctx.strokeStyle=pal.o;
+  [-1,1].forEach(sd=>{
+    ctx.save();ctx.translate(sd*u*0.62,-u*0.62);ctx.rotate(sd*0.1+(sd>0?ear:0));
+    ctx.fillStyle=pal.b;ctx.beginPath();ctx.moveTo(-u*0.42,u*0.3);ctx.lineTo(sd*u*0.12,-u*0.62);ctx.lineTo(u*0.42,u*0.3);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#f6a9bd';ctx.beginPath();ctx.moveTo(-u*0.22,u*0.25);ctx.lineTo(sd*u*0.1,-u*0.32);ctx.lineTo(u*0.22,u*0.25);ctx.closePath();ctx.fill();
+    ctx.restore();
+  });
+  ctx.fillStyle=pal.b;ctx.beginPath();ctx.ellipse(0,0,u*1.05,u*0.9,0,0,6.283);ctx.fill();ctx.stroke();
+  if(pal.s){ctx.strokeStyle=pal.s;ctx.lineWidth=u*0.1;[-0.18,0,0.18].forEach(x=>{ctx.beginPath();ctx.moveTo(x*u,-u*0.88);ctx.lineTo(x*u,-u*0.5);ctx.stroke();});}
+  [-1,1].forEach(sd=>{
+    const ex=sd*u*0.42,ey=-u*0.08,h=Math.max(0.5,u*0.24*(1-blink));
+    ctx.fillStyle=pal.eye;ctx.beginPath();ctx.ellipse(ex,ey,u*0.2,h,0,0,6.283);ctx.fill();
+    ctx.fillStyle='#14101f';ctx.beginPath();ctx.ellipse(ex,ey,u*0.07,Math.max(0.4,h*0.85),0,0,6.283);ctx.fill();
+  });
+  ctx.fillStyle='#f27c9a';ctx.beginPath();ctx.moveTo(-u*0.1,u*0.2);ctx.lineTo(u*0.1,u*0.2);ctx.lineTo(0,u*0.32);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(20,15,40,0.75)';ctx.lineWidth=Math.max(0.8,u*0.06);
+  ctx.beginPath();ctx.moveTo(0,u*0.32);ctx.quadraticCurveTo(-u*0.12,u*0.5,-u*0.26,u*0.4);ctx.moveTo(0,u*0.32);ctx.quadraticCurveTo(u*0.12,u*0.5,u*0.26,u*0.4);ctx.stroke();
+  const ga=ctx.globalAlpha;ctx.globalAlpha=ga*0.6;ctx.strokeStyle=INK;ctx.lineWidth=Math.max(0.6,u*0.04);
+  [-1,1].forEach(sd=>{[-0.1,0.1].forEach(dy=>{ctx.beginPath();ctx.moveTo(sd*u*0.5,u*0.3+dy*u);ctx.lineTo(sd*u*1.4,u*0.2+dy*u*2.2);ctx.stroke();});});
+  ctx.globalAlpha=ga;
+}
+function drawDrifter(d,tt){
+  const u=d.u,p=d.pal;
+  ctx.fillStyle=p.b;ctx.strokeStyle=p.o;ctx.lineWidth=Math.max(1,u*0.08);
+  [-1,1].forEach(sd=>{ctx.beginPath();ctx.ellipse(sd*u*0.55,u*1.0,u*0.3,u*0.2,0,0,6.283);ctx.fill();ctx.stroke();});
+  drawHead(u,p,tt,d.ph);
+}
+function drawWalker(w,tt){
+  const u=w.u,p=w.pal,ph=tt*w.sp+w.ph,bob=Math.abs(Math.sin(ph))*u*0.1;
+  ctx.lineCap='round';
+  const sway=Math.sin(tt*2.2+w.ph)*u*0.5;
+  ctx.strokeStyle=p.b;ctx.lineWidth=u*0.28;ctx.beginPath();ctx.moveTo(-u*1.15,-u*1.15-bob);ctx.quadraticCurveTo(-u*2.0,-u*1.4+sway*0.3,-u*1.75+sway*0.3,-u*2.3+sway);ctx.stroke();
+  const leg=(x,a,col)=>{ctx.strokeStyle=col;ctx.lineWidth=u*0.3;ctx.beginPath();ctx.moveTo(x,-u*0.8-bob);ctx.lineTo(x+Math.sin(a)*u*0.6,-u*0.8-bob+Math.cos(a)*u*0.8);ctx.stroke();};
+  const sw=Math.sin(ph)*0.75;
+  leg(-u*0.8,sw,p.d);leg(u*0.55,sw,p.d);
+  ctx.fillStyle=p.b;ctx.strokeStyle=p.o;ctx.lineWidth=Math.max(1,u*0.09);
+  ctx.beginPath();ctx.ellipse(0,-u*1.15-bob,u*1.35,u*0.62,0,0,6.283);ctx.fill();ctx.stroke();
+  leg(-u*0.5,-sw,p.b);leg(u*0.85,-sw,p.b);
+  ctx.save();ctx.translate(u*1.6,-u*1.7-bob);drawHead(u*0.72,p,tt,w.ph);ctx.restore();
+}
+function drawSitter(s,tt){
+  const u=s.u,p=s.pal,sway=Math.sin(tt*1.6+s.ph)*u*0.4;
+  ctx.lineCap='round';
+  ctx.strokeStyle=p.b;ctx.lineWidth=u*0.32;ctx.beginPath();ctx.moveTo(u*0.6,-u*0.3);ctx.quadraticCurveTo(u*1.9,-u*0.1,u*1.55+sway,-u*1.5);ctx.stroke();
+  ctx.fillStyle=p.b;ctx.strokeStyle=p.o;ctx.lineWidth=Math.max(1,u*0.09);
+  ctx.beginPath();ctx.ellipse(0,-u*0.95,u*0.85,u*1.0,0,0,6.283);ctx.fill();ctx.stroke();
+  [-1,1].forEach(sd=>{ctx.beginPath();ctx.ellipse(sd*u*0.32,-u*0.14,u*0.24,u*0.15,0,0,6.283);ctx.fill();ctx.stroke();});
+  ctx.save();ctx.translate(0,-u*2.3);drawHead(u*0.95,p,tt,s.ph);ctx.restore();
+}
+function catHead(x,y,r,fill){
+  ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y+r*0.15,r,0,6.28);ctx.fill();
+  ctx.beginPath();ctx.moveTo(x-r*0.95,y-r*0.1);ctx.lineTo(x-r*0.75,y-r*1.45);ctx.lineTo(x-r*0.1,y-r*0.75);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(x+r*0.95,y-r*0.1);ctx.lineTo(x+r*0.75,y-r*1.45);ctx.lineTo(x+r*0.1,y-r*0.75);ctx.closePath();ctx.fill();
+}
 function resize(){
   dpr=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
   cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
   const r=rng(42);dust=[];for(let i=0;i<80;i++)dust.push({x:r()*W,y:r()*H,r:r()*1.1+.3,p:r()*6.28,s:r()*1.4+.5});
+  const r2=rng(7);drift=[];walkers=[];sitters=[];
+  for(let i=0;i<9;i++)drift.push({x:r2()*W,y:H*0.12+r2()*H*0.6,u:9+r2()*6,vx:(8+r2()*14)*(r2()<.5?-1:1),pal:PALS[i%PALS.length],ph:r2()*6.28});
+  for(let i=0;i<5;i++)walkers.push({x:r2()*W,u:6.5+r2()*3,v:(14+r2()*20)*(r2()<.5?-1:1),sp:6+r2()*2,pal:PALS[(i+2)%PALS.length],ph:r2()*6.28});
+  [0.27,0.73,0.92].forEach((fx,i)=>sitters.push({x:W*fx,u:9+r2()*3,pal:PALS[(i*2+1)%PALS.length],ph:r2()*6.28}));
   if(reduce)draw(performance.now());
 }
 function heartPt(t,sc){const x=16*Math.pow(Math.sin(t),3),y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);return{x:W/2+x*sc,y:H/2-(y+2.5)*sc};}
@@ -440,6 +614,20 @@ function draw(now){
   const c=col(),t=now/1000,dt=Math.min(0.05,(now-lastT)/1000||0.016);lastT=now;
   ctx.clearRect(0,0,W,H);
   dust.forEach(d=>{ctx.globalAlpha=reduce?.5:.3+.35*Math.sin(t*d.s+d.p);ctx.fillStyle=c.ink;ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,6.28);ctx.fill();});
+  ctx.globalAlpha=1;
+  const mv=reduce?0:1,tt=reduce?0:t;
+  INK=c.ink;ctx.lineJoin='round';
+  drift.forEach(d=>{
+    d.x+=d.vx*dt*mv;if(d.x>W+30)d.x=-30;if(d.x<-30)d.x=W+30;
+    ctx.save();ctx.translate(d.x,d.y+(reduce?0:Math.sin(t*1.3+d.ph)*5));ctx.rotate(reduce?0:Math.sin(t*0.9+d.ph)*0.16);
+    ctx.globalAlpha=.9;drawDrifter(d,tt);ctx.restore();
+  });
+  walkers.forEach(w=>{
+    w.x+=w.v*dt*mv;if(w.x>W+40)w.x=-40;if(w.x<-40)w.x=W+40;
+    ctx.save();ctx.translate(w.x,H-4);if(w.v<0)ctx.scale(-1,1);
+    ctx.globalAlpha=.95;drawWalker(w,tt);ctx.restore();
+  });
+  sitters.forEach(s=>{ctx.save();ctx.translate(s.x,H-3);ctx.globalAlpha=.95;drawSitter(s,tt);ctx.restore();});
   ctx.globalAlpha=1;
   const sc=scale(),f=filled();
   /* sun and planets */
@@ -469,7 +657,7 @@ function draw(now){
       const r=(isLast?5.5:4)*tw*(isLast&&j===lastSlot?age:1);
       const g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,r*4);g.addColorStop(0,isLast?c.gold:c.rose);g.addColorStop(1,'rgba(239,127,153,0)');
       ctx.globalAlpha=.5;ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,r*4,0,6.28);ctx.fill();
-      ctx.globalAlpha=1;ctx.fillStyle=isLast?c.gold:c.rose;ctx.beginPath();ctx.arc(s.x,s.y,r,0,6.28);ctx.fill();
+      ctx.globalAlpha=1;catHead(s.x,s.y,r*1.15,isLast?c.gold:c.rose);
     }else{ctx.globalAlpha=.45;ctx.fillStyle=c.line;ctx.beginPath();ctx.arc(s.x,s.y,2.2,0,6.28);ctx.fill();ctx.globalAlpha=1;}
   }
   sortedStars().slice(-10).forEach((m,i)=>{
